@@ -4,11 +4,12 @@ import Footer from '../../components/Footer';
 import Seo from '../../components/Seo';
 import SidebarMultiplexAd from '../../components/SidebarMultiplexAd';
 import { visualNotes } from '../../lib/visual-notes';
+import { visualNotesListJsonLd } from '../../lib/visual-notes/seo';
 
 export default function VisualNotesPage() {
     return (
         <>
-            <Seo title="Visual Notes" description="기술 블로그 글의 핵심 개념을 짧은 그림 카드로 쉽게 살펴보는 Visual Notes" />
+            <Seo title="Visual Notes" description="기술 블로그 글의 핵심 개념을 짧은 그림 카드로 쉽게 살펴보는 Visual Notes" jsonLd={visualNotesListJsonLd(visualNotes)} />
             <div className="min-h-screen flex flex-col bg-[#f7f7f4]">
                 <Header />
                 <div className="w-full max-w-7xl mx-auto flex-1 flex gap-10 px-6 py-14 sm:py-20">

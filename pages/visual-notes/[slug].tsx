@@ -5,9 +5,12 @@ import Footer from '../../components/Footer';
 import Seo from '../../components/Seo';
 import VisualNotePlayer from '../../components/visual-notes/VisualNotePlayer';
 import { getVisualNote, visualNotes, type VisualNote } from '../../lib/visual-notes';
+import { contentFrames, frameLines, frameTitle, visualNoteJsonLd, type VisualNoteSource } from '../../lib/visual-notes/seo';
+import { getPostsMetaOnly } from '../../lib/posts';
 
 interface Props {
     note: VisualNote;
+    source: VisualNoteSource | null;
 }
 
 export const getStaticPaths: GetStaticPaths = async () => ({
@@ -20,17 +23,31 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     if (!note) {
         return { notFound: true };
     }
-    return { props: { note } };
+    // 구조화 데이터의 날짜와 키워드는 원문 글의 frontmatter 에서 가져온다.
+    const post = getPostsMetaOnly().find((meta) => meta.id === note.sourceSlug);
+    const source: VisualNoteSource | null = post
+        ? { title: post.title, date: post.date, updated: post.updated ?? null, tags: post.tags ?? [] }
+        : null;
+    return { props: { note, source } };
 };
 
 // 노트 내용은 글 선택, 복사, 잘라내기, 오른쪽 클릭, 이미지 끌어가기를 막는다.
 // 화면 캡처는 운영체제 기능이라 웹 페이지에서 막을 수 없다.
 const blockCopy = (event: { preventDefault: () => void }): void => event.preventDefault();
 
-export default function VisualNoteDetail({ note }: Props) {
+export default function VisualNoteDetail({ note, source }: Props) {
     return (
         <>
-            <Seo title={`${note.title} | Visual Notes`} description={note.subtitle} />
+            <Seo
+                title={`${note.title} | Visual Notes`}
+                description={note.subtitle}
+                ogType="article"
+                ogImage={note.frames[0]?.image}
+                publishedTime={source?.date}
+                modifiedTime={source?.updated ?? source?.date}
+                tags={source?.tags}
+                jsonLd={visualNoteJsonLd(note, source)}
+            />
             <div className="min-h-screen flex flex-col bg-[#f4f2ed]">
                 <Header />
                 <main onCopy={blockCopy} onCut={blockCopy} onContextMenu={blockCopy} onDragStart={blockCopy} className="select-none [-webkit-touch-callout:none] w-full max-w-6xl mx-auto flex-1 px-4 py-8 sm:px-6 sm:py-14 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,34.375rem)] lg:items-center lg:gap-16">
@@ -50,6 +67,23 @@ export default function VisualNoteDetail({ note }: Props) {
                         <VisualNotePlayer note={note} />
                     </div>
                 </main>
+                {/* 재생기는 한 번에 한 장만 그리므로, 모든 카드 내용을 글로도 둔다. 검색 엔진, AI 검색, 화면 읽기 도구가 이 텍스트를 읽는다. */}
+                <section onCopy={blockCopy} onCut={blockCopy} onContextMenu={blockCopy} className="select-none w-full max-w-6xl mx-auto px-4 pb-14 sm:px-6" aria-labelledby="note-transcript-title">
+                    <details className="rounded-2xl border border-gray-200 bg-white/70 px-5 py-4">
+                        <summary id="note-transcript-title" className="cursor-pointer text-sm font-semibold text-emerald-800">카드 내용을 글로 보기</summary>
+                        <ol className="mt-5 space-y-5 break-keep">
+                            {contentFrames(note).map((frame) => (
+                                <li key={frame.label}>
+                                    <p className="text-xs font-bold text-emerald-700">{frame.label}</p>
+                                    <h2 className="mt-1 text-base font-bold text-gray-900">{frameTitle(frame)}</h2>
+                                    <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-6 text-gray-600">
+                                        {frameLines(frame).map((line) => <li key={line}>{line}</li>)}
+                                    </ul>
+                                </li>
+                            ))}
+                        </ol>
+                    </details>
+                </section>
                 <Footer />
             </div>
         </>
