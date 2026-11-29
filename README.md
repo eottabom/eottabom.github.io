@@ -26,6 +26,4 @@ npm run classify:knowledge -- --all --apply --merge replace
 
 ## Visual Notes
 
-`/visual-notes/`에서 블로그 글의 핵심을 짧은 카드로 볼 수 있다. 첫 노트는 Spring Boot Warm-up 글을 설명하며, 원문으로 이어진다. 노트는 `lib/visual-notes/notes/`에 한 파일씩 있고, `lib/visual-notes/index.ts`에 등록하면 목록, 상세 페이지, sitemap에 반영된다. 공통 재생기는 `components/visual-notes/VisualNotePlayer.tsx`에 있다.
-
 새 노트용 TypeScript 템플릿과 작성 가이드는 [`prototypes/visual-notes/`](./prototypes/visual-notes/README.md)에 있다. 초기 HTML 시안도 같은 폴더에 보관한다.
