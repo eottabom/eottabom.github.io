@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Home, FileText, BookOpen, Bookmark, FlaskConical, Wrench, User, FolderKanban, Network, type LucideIcon } from "lucide-react";
+import { Home, FileText, BookOpen, Bookmark, FlaskConical, Wrench, User, FolderKanban, Network, Layers, type LucideIcon } from "lucide-react";
 import ScrollProgressBar from "./ScrollProgressBar";
 import TranslateButton from "./TranslateButton";
 
@@ -24,6 +24,7 @@ export default function Header() {
     const items: { href: string; label: string; icon: LucideIcon; newTab?: boolean }[] = [
         { href: "/", label: "Home", icon: Home },
         { href: "/post", label: "Posts", icon: FileText },
+        { href: "/visual-notes", label: "Visual Notes", icon: Layers },
         { href: "/knowledge", label: "Knowledge", icon: Network },
         { href: "/book", label: "Books", icon: BookOpen },
         { href: "/side-projects", label: "Side Projects", icon: FolderKanban },
@@ -152,7 +153,7 @@ export default function Header() {
                 </Link>
 
                 {/* Desktop nav */}
-                <nav className="hidden md:flex items-center gap-0.5 bg-gray-100 rounded-full p-1" aria-label="Main Navigation">
+                <nav className="hidden lg:flex items-center gap-0.5 bg-gray-100 rounded-full p-1" aria-label="Main Navigation">
                     {items.slice(0, 4).map((it) => {
                         const Icon = it.icon;
                         return (
@@ -199,13 +200,13 @@ export default function Header() {
                 </nav>
 
                 {/* Translate button (desktop) */}
-                <div className="hidden md:block">
+                <div className="hidden lg:block">
                     <TranslateButton />
                 </div>
 
                 {/* Mobile hamburger */}
                 <button
-                    className="md:hidden relative w-9 h-9 flex flex-col items-center justify-center gap-[5px] rounded-lg hover:bg-gray-100 transition"
+                    className="lg:hidden relative w-9 h-9 flex flex-col items-center justify-center gap-[5px] rounded-lg hover:bg-gray-100 transition"
                     onClick={() => setOpen((v) => !v)}
                     aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
                     aria-expanded={open}
@@ -218,7 +219,7 @@ export default function Header() {
 
             {/* Mobile menu */}
             {open && (
-                <div className="md:hidden fixed inset-0 top-14 bg-white z-40">
+                <div className="lg:hidden fixed inset-0 top-14 bg-white z-40">
                     <nav className="flex flex-col p-4 gap-1" aria-label="Mobile Navigation">
                         {items.slice(0, 4).map((it) => {
                             const Icon = it.icon;

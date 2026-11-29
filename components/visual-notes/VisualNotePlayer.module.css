@@ -1,0 +1,88 @@
+.player { width: min(100%, 34.375rem); color: #1d2522; }
+.card { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 1.5rem; box-shadow: 0 22px 60px rgba(32, 46, 36, .13); }
+.sand { background: #e8e5d8; }
+.cream { background: #f5efdf; }
+.peach { background: #efe5dc; }
+.mint { background: #dce9de; }
+.dark { background: #254539; color: #fffdf5; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; padding: clamp(1.5rem, 5vw, 2.75rem); animation: enter .45s ease both; }
+.topline { display: flex; justify-content: space-between; gap: .75rem; color: #3e7059; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.dark .topline { color: #b5d7bd; }
+.heading { position: relative; z-index: 1; margin: 1.5rem 0 0; font-size: clamp(1.9rem, 5vw, 2.7rem); line-height: 1.18; letter-spacing: -.065em; word-break: keep-all; }
+.heading strong { color: #327a58; }
+.dark .heading strong { color: #cce2d1; }
+/* 표지 제목은 두 줄 안에 들어가도록 크기를 맞춘다. 강조 줄이 13자 안팎이어도 한 줄이 된다. */
+.sand .heading { font-size: clamp(2rem, 4.2vw, 2.6rem); margin-top: 2rem; }
+.lead { position: relative; z-index: 1; margin: .8rem 0 0; font-size: 1rem; line-height: 1.55; word-break: keep-all; }
+.coverCat { position: absolute; right: -2%; bottom: -7%; width: 86%; filter: drop-shadow(0 16px 12px rgba(54, 51, 41, .1)); }
+.scene { display: flex; align-items: center; justify-content: center; flex: 1 1 8rem; min-height: 6rem; max-height: 13rem; margin: .8rem 0; }
+.diagram { display: block; width: 100%; height: 100%; max-height: 13rem; overflow: visible; }
+.items { display: grid; gap: .6rem; margin-top: auto; }
+/* 그림이 없는 카드는 항목이 바닥에 붙어 가운데가 비므로, 남는 높이를 위아래로 나눠 가운데에 둔다. */
+.slide:not(:has(> .scene)) > .items { margin-block: auto; }
+.item { display: flex; align-items: center; gap: .8rem; min-height: 4rem; padding: .7rem .85rem; border: 1px solid rgba(37, 69, 57, .15); border-radius: .875rem; background: rgba(255, 255, 255, .72); }
+.itemLabel { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-width: 3rem; color: #a56d55; font-size: .8rem; font-weight: 900; line-height: 1.25; white-space: nowrap; }
+.redisLabel { color: #b94232; }
+.item b { display: block; font-size: clamp(1rem, 2vw, 1.25rem); line-height: 1.25; letter-spacing: -.04em; word-break: keep-all; }
+.item small { display: block; margin-top: .25rem; color: #66716b; font-size: .75rem; line-height: 1.4; word-break: keep-all; }
+.flow .item { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .3); color: inherit; }
+.flow .itemLabel, .flow .item small { color: inherit; }
+.flow .item:nth-child(2) { background: #cfe2d2; border-color: #cfe2d2; color: #254539; }
+/* 반투명 흰 상자는 dark 카드용이다. 밝은 카드에서는 배경에 묻히므로 일반 항목처럼 흰 상자로 그린다. */
+.sand .flow .item, .cream .flow .item, .peach .flow .item, .mint .flow .item { background: rgba(255, 255, 255, .72); border-color: rgba(37, 69, 57, .15); color: #1d2522; }
+.sand .flow .item:nth-child(2), .peach .flow .item:nth-child(2), .mint .flow .item:nth-child(2) { background: #e3ede2; border-color: #c9dcca; }
+.cream .flow .item:nth-child(2) { background: #d9e9dd; }
+.metrics { display: flex; align-items: end; justify-content: space-between; gap: .5rem; margin-top: auto; padding-bottom: 1rem; border-bottom: 1px solid rgba(44, 91, 64, .2); }
+.metric { min-width: 0; }
+.metric small { display: block; margin-bottom: .6rem; color: #6a796a; font-size: .75rem; }
+.metric b { color: #3b7657; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1; letter-spacing: -.07em; }
+.metric:first-child b { color: #af7659; }
+.metric em { margin-left: .15rem; font-size: .45em; font-style: normal; letter-spacing: 0; }
+.note { margin: 1rem 0 0; color: #5d6258; font-size: .75rem; line-height: 1.55; word-break: keep-all; }
+/* 막대 카드의 측정 조건은 수치를 해석하는 근거라 막대 바로 아래에 붙이고 조금 크게 쓴다. */
+/* 남는 높이는 막대 위와 조건 아래에 나눠, 막대와 조건을 한 덩어리로 가운데에 둔다. */
+.noteAtBottom { margin: .25rem 0 auto; color: #47524a; font-size: .8125rem; }
+.slide:has(> .noteAtBottom) > .scene { margin-top: auto; }
+.dark .note { color: #d2e2d4; }
+.sourceLink { position: relative; z-index: 2; align-self: start; margin-top: 1rem; color: #234e3c; font-size: .8rem; font-weight: 800; text-decoration: underline; text-underline-offset: .3rem; }
+.visible { opacity: 1; transform: none; }
+.hidden { opacity: 0; transform: translateY(.75rem); }
+.playback { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; }
+.playButton { display: grid; place-items: center; flex: 0 0 2rem; height: 2rem; border: 1px solid #b8c5b9; border-radius: 50%; background: #faf9f4; color: #285841; font-size: .9rem; font-weight: 800; }
+.progress { flex: 1; height: .25rem; overflow: hidden; border-radius: .25rem; background: #d5ddd2; }
+.progress span { display: block; height: 100%; background: #357658; }
+.timeLabel { min-width: 3rem; color: #65786b; font-size: .7rem; font-weight: 800; text-align: right; }
+.controls { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .8rem; }
+.controls > button { display: grid; place-items: center; flex: 0 0 2.75rem; height: 2.75rem; border: 1px solid #bec9bd; border-radius: 50%; background: #faf9f4; color: #234a38; font-size: 1.4rem; }
+.controls > button:disabled { opacity: .35; cursor: default; }
+.dots { display: flex; align-items: center; gap: .5rem; }
+.dots button { width: .5rem; height: .5rem; border-radius: .5rem; background: #bac5b9; }
+.dots .activeDot { width: 1.5rem; background: #317456; }
+.hint { margin: .5rem 0 0; color: #7d847e; font-size: .75rem; text-align: center; }
+@keyframes enter { from { opacity: .75; transform: translateY(.3rem); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) {
+    .card { aspect-ratio: auto; height: 38rem; border-radius: 1.125rem; }
+    .slide { padding: 1.4rem; }
+    .heading { font-size: clamp(1.7rem, 7.8vw, 2.2rem); }
+    .sand .heading { font-size: 1.8rem; }
+    .lead { font-size: .87rem; }
+    .item { min-height: 3.6rem; padding: .5rem .65rem; }
+    .itemLabel { min-width: 2.7rem; font-size: .7rem; }
+    .item b { font-size: .94rem; }
+    .item small { font-size: .68rem; }
+    .metric b { font-size: 1.65rem; }
+    .metric small, .note { font-size: .67rem; }
+    .noteAtBottom { font-size: .75rem; }
+    .scene { min-height: 6rem; max-height: 10rem; margin: .4rem 0; }
+    .diagram { max-height: 10rem; }
+    .controls > button { flex-basis: 2.4rem; height: 2.4rem; }
+    .dots { gap: .2rem; }
+    .dots button { width: .4rem; height: .4rem; }
+    .dots .activeDot { width: .9rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .visible, .hidden { transition: opacity .42s ease, transform .42s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .slide { animation: none; }
+}

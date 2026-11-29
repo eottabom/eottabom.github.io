@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="첫 요청이 느린 이유와 Spring Boot Warm-up을 10장의 Visual Note로 설명하는 시안">
+  <title>Visual Notes — Spring Boot Warm-up</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./viewer.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="brand"><span>›</span>eottabom</div><div class="header-label">Visual Notes</div></header>
+  <main class="layout">
+    <section class="intro">
+      <div class="eyebrow">Visual Notes / 01 / Spring Boot</div>
+      <h1>첫 요청은 왜 느릴까?<br><em>한 장씩 이해하기</em></h1>
+      <p>어떠냥과 함께 첫 요청이 왜 느린지, 언제 미리 준비하면 좋은지 알아봅니다.</p>
+      <div class="subnote">한 장 안에서도 설명이 순서대로 나타납니다. 읽는 속도에 맞춰 멈추거나 원하는 장으로 이동할 수 있습니다.</div>
+    </section>
+    <section class="viewer" aria-label="Spring Boot Warm-up Visual Note">
+      <div class="card" id="card">
+        <article class="slide slide-cover active" data-duration="6500" aria-label="표지" aria-hidden="false">
+          <div class="topline"><span class="series">Spring Boot / Warm-up</span><span class="page-number"></span></div>
+          <h2>첫 요청은<br><strong>왜 느릴까?</strong></h2>
+          <div class="cover-line"></div>
+          <img class="cat-cover" data-reveal-at="1000" src="./assets/eottanyang-laptop.png" alt="노트북으로 원인을 살펴보는 어떠냥">
+        </article>
+        <article class="slide slide-cream" data-duration="8500" aria-label="첫 요청의 비용" aria-hidden="true">
+          <div class="topline"><span class="series">01 / 첫 요청의 비용</span><span class="page-number"></span></div>
+          <h2>첫 요청은<br><strong>두 가지 일을</strong><br>동시에 한다</h2>
+          <p class="lead" data-reveal-at="850">원래 요청을 처리하면서, 아직 안 한 준비도 함께 합니다.</p>
+          <div class="cost-grid">
+            <div class="cost" data-reveal-at="1800"><span class="num">01</span><div><b>DB와 연결</b><span>처음 조회할 때 연결을 준비</span></div></div>
+            <div class="cost" data-reveal-at="3000"><span class="num">02</span><div><b>Redis나 다른 서버에 연결</b><span>처음 부를 때 연결을 맺음</span></div></div>
+            <div class="cost" data-reveal-at="4200"><span class="num">03</span><div><b>필요한 코드 읽기</b><span>처음 쓰는 클래스를 메모리에 올림</span></div></div>
+          </div>
+        </article>
+        <article class="slide slide-peach" data-duration="8200" aria-label="실제 API의 첫 비용" aria-hidden="true">
+          <div class="topline"><span class="series">02 / 실제 예시</span><span class="page-number"></span></div>
+          <h2>요청마다<br><strong>처음 할 일이</strong><br>다르다</h2>
+          <p class="lead" data-reveal-at="800">처음 호출하는 API에 따라 준비해야 할 연결이 달라요.</p>
+          <div class="cost-grid">
+            <div class="cost" data-reveal-at="1800"><span class="num">DB</span><div><b>/users/1</b><span>사용자 조회, DB 첫 연결</span></div></div>
+            <div class="cost" data-reveal-at="3000"><span class="num">Redis</span><div><b>/products/1</b><span>상품 조회, Redis 첫 연결</span></div></div>
+            <div class="cost" data-reveal-at="4200"><span class="num">API</span><div><b>/external</b><span>다른 서비스에 첫 요청</span></div></div>
+          </div>
+        </article>
+        <article class="slide slide-mint" data-duration="8500" aria-label="클래스 로딩과 JIT" aria-hidden="true">
+          <div class="topline"><span class="series">03 / 두 종류의 비용</span><span class="page-number"></span></div>
+          <h2><strong>한 번 해두면</strong><br>끝나는 준비가 있다</h2>
+          <div class="explain-stack">
+            <div class="explain-box" data-reveal-at="1200"><span class="box-tag">한 번 미리 할 수 있음</span><b>첫 연결과 코드 읽기</b><p>같은 경로를 미리 한 번 지나가면 첫 요청에서 이 작업을 다시 하지 않아도 돼요.</p></div>
+            <div class="explain-box" data-reveal-at="3400"><span class="box-tag">한 번으로 끝나지 않음</span><b>JIT 컴파일</b><p>자주 쓰는 코드를 더 빠르게 바꾸는 작업이에요. 여러 번 실행하며 진행되므로 한 번의 준비로 끝나지 않습니다.</p></div>
+          </div>
+        </article>
+        <article class="slide slide-dark" data-duration="8200" aria-label="Warm-up이 들어가는 자리" aria-hidden="true">
+          <div class="topline"><span class="series">04 / 언제 준비할까</span><span class="page-number"></span></div>
+          <h2>실제 요청 전에<br><strong>한 번 먼저</strong><br>호출하자</h2>
+          <p class="lead" data-reveal-at="900">서버가 켜진 뒤, 시작 코드(ApplicationRunner)에서 자기 API를 미리 부릅니다.</p>
+          <div class="flow">
+            <div class="flow-step" data-reveal-at="1800">서버 시작 <span>포트 열림</span></div><div class="flow-arrow" data-reveal-at="2400">↓</div>
+            <div class="flow-step highlight" data-reveal-at="3100">Warm-up 1회 <span>미리 요청</span></div><div class="flow-arrow" data-reveal-at="3700">↓</div>
+            <div class="flow-step" data-reveal-at="4400">트래픽 받기 <span>실제 요청 시작</span></div>
+          </div>
+          <p class="small" data-reveal-at="5500">이 예제에서는 미리 준비하는 동안 새 서버로 실제 요청이 들어오지 않아요.</p>
+        </article>
+        <article class="slide slide-cream" data-duration="9000" aria-label="자기 API를 호출하는 이유" aria-hidden="true">
+          <div class="topline"><span class="series">05 / 왜 자기 API인가</span><span class="page-number"></span></div>
+          <h2>왜 DB만<br><strong>미리 부르면</strong><br>부족할까?</h2>
+          <p class="lead" data-reveal-at="900">DB 연결만 준비하면 필터와 컨트롤러는 첫 요청에서 처음 실행돼요.</p>
+          <div class="flow compact-flow">
+            <div class="flow-step" data-reveal-at="1900">자기 API 한 번 호출 <span>localhost</span></div><div class="flow-arrow" data-reveal-at="2600">↓</div>
+            <div class="flow-step" data-reveal-at="3300">서버 앞단도 실행 <span>필터와 컨트롤러</span></div><div class="flow-arrow" data-reveal-at="4000">↓</div>
+            <div class="flow-step highlight-light" data-reveal-at="4700">DB 등 연결 <span>첫 비용 처리</span></div>
+          </div>
+        </article>
+        <article class="slide slide-peach" data-duration="8500" aria-label="Warm-up 경로 고르기" aria-hidden="true">
+          <div class="topline"><span class="series">06 / 어디를 부를까</span><span class="page-number"></span></div>
+          <h2>많이 호출하기보다<br><strong>처음 느린 곳만</strong></h2>
+          <p class="lead" data-reveal-at="800">첫 요청에서 준비할 일이 많은 경로를 골라요.</p>
+          <div class="explain-stack">
+            <div class="explain-box" data-reveal-at="1800"><span class="box-tag">우선 1</span><b>처음 연결하는 경로</b><p>DB, Redis, 다른 서비스를 처음 부르는 곳</p></div>
+            <div class="explain-box" data-reveal-at="3400"><span class="box-tag">우선 2</span><b>첫 실행이 무거운 경로</b><p>처음 읽는 코드가 많거나 응답을 만드는 일이 무거운 곳</p></div>
+          </div>
+        </article>
+        <article class="slide slide-mint" data-duration="8500" aria-label="첫 요청 측정 결과" aria-hidden="true">
+          <div class="topline"><span class="series">07 / 측정 결과</span><span class="page-number"></span></div>
+          <h2>한 번 미리 부르니<br><strong>첫 요청이 빨라졌다</strong></h2>
+          <p class="lead" data-reveal-at="800">DB 조회 API(/users/1)를 처음 부른 시간을 비교했습니다.</p>
+          <div class="metric-pair"><div data-reveal-at="1800"><small>Warm-up 없음</small><b>206.1<em>ms</em></b></div><span data-reveal-at="3000">→</span><div data-reveal-at="3700"><small>Warm-up 1회</small><b>3.8<em>ms</em></b></div></div>
+          <p class="measure" data-reveal-at="5200">로컬에서 조건별로 서버를 10회 새로 띄운 중앙값. 대신 실제 요청을 받기까지 약 0.7초 더 걸렸습니다.</p>
+        </article>
+        <article class="slide slide-cream" data-duration="8500" aria-label="배포 중 측정 결과" aria-hidden="true">
+          <div class="topline"><span class="series">08 / 배포에서는</span><span class="page-number"></span></div>
+          <h2>배포 중에도<br><strong>응답 지연이 줄었다</strong></h2>
+          <p class="lead" data-reveal-at="900">100건 중 느린 쪽 1건 정도를 보는 응답 시간(p99)을 비교했어요.</p>
+          <div class="metric-pair"><div data-reveal-at="1800"><small>Warm-up 없음</small><b>999.5<em>ms</em></b></div><span data-reveal-at="3000">→</span><div data-reveal-at="3700"><small>Warm-up 1회</small><b>21.4<em>ms</em></b></div></div>
+          <p class="measure" data-reveal-at="5200">테스트 클러스터에서 서버를 하나씩 교체하며 측정했어요. 서버당 CPU 1코어, 초당 600건 조건입니다.</p>
+        </article>
+        <article class="slide slide-peach" data-duration="9000" aria-label="적용 전 확인할 점" aria-hidden="true">
+          <div class="topline"><span class="series">09 / 적용할 때</span><span class="page-number"></span></div>
+          <h2>미리 준비한 만큼<br><strong>실제 요청은 늦게 받는다</strong></h2>
+          <div class="explain-stack final-stack">
+            <div class="explain-box" data-reveal-at="1000"><b>우선 한 번만 호출</b><p>1,000번 반복하니 처음 실행은 더 빨라졌지만, 실제 요청을 받기까지 7.73초가 걸렸어요.</p></div>
+            <div class="explain-box" data-reveal-at="3100"><b>기다리는 시간에 제한 두기</b><p>다른 서비스가 느려서 준비가 끝나지 않으면 트래픽도 받을 수 없어요. 꼭 성공해야 하는 경로는 실패 처리도 따로 정합니다.</p></div>
+          </div>
+          <a class="end-link" href="https://eottabom.github.io/post/spring-boot-warmup/" target="_blank" rel="noopener noreferrer">원문에서 코드와 전체 측정 결과 보기 ↗</a>
+        </article>
+      </div>
+      <div class="playback"><button class="play-toggle" id="play-toggle" type="button" aria-label="일시정지">Ⅱ</button><div class="progress-track" aria-label="현재 카드 재생 진행률"><span id="progress"></span></div><span id="time-label">01 / 10</span></div>
+      <div class="controls"><button class="round" id="previous" type="button" aria-label="이전 카드" disabled>‹</button><div class="dots" aria-label="카드 선택"></div><button class="round" id="next" type="button" aria-label="다음 카드">›</button></div>
+      <p class="instructions">자동 재생 중입니다. 멈추거나 직접 넘길 수 있어요.</p>
+    </section>
+  </main>
+</body>
+</html>

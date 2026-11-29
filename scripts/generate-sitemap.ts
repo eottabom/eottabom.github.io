@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import projectData from '../contents/projects/data.json';
+import { visualNotes } from '../lib/visual-notes';
 
 const BASE_URL = 'https://eottabom.github.io';
 
@@ -47,6 +48,7 @@ const generateSitemap = () => {
     const staticPages = [
         { loc: `${BASE_URL}/`, changefreq: 'daily', priority: '1.0', lastmod: today },
         { loc: `${BASE_URL}/post/`, changefreq: 'daily', priority: '0.9', lastmod: today },
+        { loc: `${BASE_URL}/visual-notes/`, changefreq: 'weekly', priority: '0.7', lastmod: today },
         // 글이 늘면 개념과 연결도 함께 바뀌므로 글 목록과 같은 주기로 둔다. ?concept= 같은 주소는 canonical 이 /knowledge/ 라 따로 넣지 않는다.
         { loc: `${BASE_URL}/knowledge/`, changefreq: 'weekly', priority: '0.8', lastmod: today },
         { loc: `${BASE_URL}/book/`, changefreq: 'weekly', priority: '0.7', lastmod: today },
@@ -72,6 +74,13 @@ const generateSitemap = () => {
     </url>`;
     }).join('');
 
+    const visualNoteUrls = visualNotes.map((note) => `
+    <url>
+      <loc>${BASE_URL}/visual-notes/${note.slug}/</loc>
+      <changefreq>monthly</changefreq>
+      <priority>0.6</priority>
+    </url>`).join('');
+
     const bookUrls = books.map((b) => {
         const lastmod = toW3CDate(b.updated) || toW3CDate(b.date);
         return `
@@ -96,6 +105,7 @@ const generateSitemap = () => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   ${staticUrls}
   ${postUrls}
+  ${visualNoteUrls}
   ${bookUrls}
   ${projectUrls}
 </urlset>`;
