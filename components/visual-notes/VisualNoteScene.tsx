@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 import {
     AlertTriangle, Ban, Code2, Cpu, Database, FileCode2, Globe2,
     Hourglass, Layers, ListFilter, ListTodo, MousePointerClick, Play, Plug,

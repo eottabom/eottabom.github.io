@@ -8,10 +8,10 @@ interface CiteProps {
 // 링크 하나만 들어 있는 문단인지 확인한다. a 는 MDX 컴포넌트로 바뀌어 있어서 태그 이름 대신 href 로 본다.
 const isLinkOnly = (node: ReactNode): boolean => {
   if (!isValidElement(node)) return false;
-  const inner = Children.toArray((node as ReactElement).props.children).filter(
+  const inner = Children.toArray((node as ReactElement<{ children?: ReactNode }>).props.children).filter(
     (child) => !(typeof child === 'string' && child.trim() === ''),
   );
-  return inner.length === 1 && isValidElement(inner[0]) && Boolean((inner[0] as ReactElement).props.href);
+  return inner.length === 1 && isValidElement(inner[0]) && Boolean((inner[0] as ReactElement<{ href?: string }>).props.href);
 };
 
 // :::cite 디렉티브. 원문, 번역 같은 문단을 큰 따옴표로 감싸 보여주고, 마지막 문단이 링크 하나뿐이면 출처로 오른쪽 아래에 붙인다.
@@ -36,7 +36,7 @@ export default function Cite({ children, 'data-src': dataSrc }: CiteProps) {
       </div>
       {hasSource && (
         <figcaption className="mt-6 text-right text-sm text-gray-500 [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-gray-700">
-          {(last as ReactElement).props.children}
+          {(last as ReactElement<{ children?: ReactNode }>).props.children}
         </figcaption>
       )}
     </figure>

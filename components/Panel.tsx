@@ -32,7 +32,7 @@ const typeStyles: Record<
       bg: string;
       border: string;
       text: string;
-      icon: JSX.Element;
+      icon: React.JSX.Element;
       iconColor: string;
       titleColor: string;
     }
@@ -136,7 +136,7 @@ function extractLines(children: ReactNode): ReactNode[][] {
       if (type === 'br') {
         flush();
       } else if (type === 'a') {
-        line.push(React.cloneElement(node as React.ReactElement, {
+        line.push(React.cloneElement(node as React.ReactElement<React.AnchorHTMLAttributes<HTMLAnchorElement>>, {
           target: '_blank',
           rel: 'noopener noreferrer',
         }));

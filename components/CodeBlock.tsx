@@ -3,7 +3,7 @@ import { Check, Copy } from 'lucide-react';
 
 function getLanguage(children: React.ReactNode): string {
   const codeEl = Children.toArray(children)[0];
-  if (isValidElement(codeEl) && typeof codeEl.props.className === 'string') {
+  if (isValidElement<{ className?: string }>(codeEl) && typeof codeEl.props.className === 'string') {
     const match = codeEl.props.className.match(/language-(\w+)/);
     if (match) return match[1];
   }

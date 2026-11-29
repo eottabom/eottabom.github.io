@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type JSX } from 'react';
 import Link from 'next/link';
 import { Ban, Clock3, Database, FileCode2, Gauge, Globe2, Layers, ListTodo, Lock, ShieldCheck, type LucideIcon } from 'lucide-react';
 import type { VisualNote, VisualNoteItem } from '../../lib/visual-notes';
