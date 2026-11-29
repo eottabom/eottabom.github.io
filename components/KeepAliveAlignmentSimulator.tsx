@@ -117,7 +117,7 @@ export default function KeepAliveAlignmentSimulator() {
       <div className={`relative flex flex-col justify-between rounded-lg border p-3.5 transition-all duration-300 ${fired ? palette.border : neutral}`}>
         <div className="flex items-center justify-between">
           <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200">{label}</span>
-          <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${fired ? palette.badge : 'bg-slate-400 text-white'}`}>
+          <span className={`rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-bold ${fired ? palette.badge : 'bg-slate-400 text-white'}`}>
             {fired ? (kind === 'work' ? 'RESPONDED' : 'CLOSED') : 'RUNNING'}
           </span>
         </div>
@@ -144,7 +144,7 @@ export default function KeepAliveAlignmentSimulator() {
   }[outcome.tone];
 
   return (
-    <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50 sm:px-6">
         <div className="flex rounded-lg bg-slate-200/80 p-0.5 text-xs font-semibold dark:bg-slate-800">
           {([['idle', '요청 사이 (유휴)'], ['inflight', '요청 처리 중']] as const).map(([key, label]) => (
@@ -154,7 +154,7 @@ export default function KeepAliveAlignmentSimulator() {
               onClick={() => { setMode(key); restart(); }}
               className={`rounded-md px-2.5 py-1 transition ${
                 mode === key
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-100'
+                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-slate-100'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
@@ -202,9 +202,9 @@ export default function KeepAliveAlignmentSimulator() {
       <div className="p-4 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <span className="text-slate-500 dark:text-slate-400">누가 먼저 커넥션을 닫는가</span>
-          <span className="rounded bg-slate-100 px-2 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          <span className="rounded-sm bg-slate-100 px-2 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
             {outcome ? (
-              <span className={`rounded px-1.5 py-0.5 font-bold ${outcomeBadge}`}>{outcome.badge}</span>
+              <span className={`rounded-sm px-1.5 py-0.5 font-bold ${outcomeBadge}`}>{outcome.badge}</span>
             ) : (
               <>elapsed: {t}s</>
             )}

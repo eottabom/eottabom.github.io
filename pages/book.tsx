@@ -43,7 +43,8 @@ export default function BooksPage({ books }: { books: BookMeta[] }) {
                 {books.length === 0 ? (
                     <p className="text-zinc-500">아직 등록된 리뷰가 없습니다.</p>
                 ) : (
-                    <div className="space-y-6">
+                    <div className="[&>article:last-child]:mb-0">
+                        {/* 카드 간격은 BookCard 의 mb-8 로 둔다. Tailwind v4 의 space-y 는 마지막 카드 여백을 지우지 않아서 직접 0 으로 둔다. */}
                         {books.map((b) => (
                             <BookCard key={b.slug} meta={b} />
                         ))}

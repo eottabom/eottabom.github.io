@@ -61,14 +61,14 @@ export default function KnowledgePreview({ subgraph, categories }: { subgraph: S
                 <h2 className="text-3xl font-bold text-gray-900">주제별로 둘러보기</h2>
                 <Link
                     href="/knowledge/"
-                    className="inline-block flex-shrink-0 self-start bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2 rounded transition md:self-auto"
+                    className="inline-block shrink-0 self-start bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2 rounded-sm transition md:self-auto"
                 >
                     Explore Knowledge Graph →
                 </Link>
             </div>
 
             {/* 넓은 화면에서는 왼쪽 그래프, 오른쪽 분야 목록으로 빈 공간 없이 채운다. 좁은 화면에서는 위아래로 쌓는다. */}
-            <div className="mt-8 grid overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm md:grid-cols-[minmax(0,1fr)_240px]">
+            <div className="mt-8 grid overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xs md:grid-cols-[minmax(0,1fr)_240px]">
                 <div className="relative h-[420px] sm:h-[520px]">
                     <GraphCanvas
                         subgraph={subgraph}

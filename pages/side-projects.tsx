@@ -35,7 +35,7 @@ export default function ProjectsPage({ projects }: ProjectsPageProps) {
             />
             <Header />
             {/* 다른 목록 페이지(Posts, Knowledge)와 같은 히어로 */}
-            <div className="bg-gradient-to-b from-sky-50 via-emerald-50/40 to-white text-gray-800">
+            <div className="bg-linear-to-b from-sky-50 via-emerald-50/40 to-white text-gray-800">
                 <div className="mx-auto w-full px-4 py-14 text-center sm:px-6 lg:px-8">
                     <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">Side Projects</h1>
                     <p className="mt-2 text-sm text-gray-400">

@@ -147,7 +147,7 @@ export default function TranslateButton() {
             <ol className="space-y-1.5">
               {guide.steps.map((step, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
-                  <span className="flex-shrink-0 w-5 h-5 flex items-center justify-center rounded-full bg-blue-50 text-blue-600 text-xs font-bold">
+                  <span className="shrink-0 w-5 h-5 flex items-center justify-center rounded-full bg-blue-50 text-blue-600 text-xs font-bold">
                     {i + 1}
                   </span>
                   {step}

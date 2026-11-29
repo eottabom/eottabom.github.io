@@ -3,7 +3,7 @@ import type { BookMeta } from '../lib/books';
 
 export default function BookCard({ meta }: { meta: BookMeta }) {
     return (
-        <article className="w-full rounded-2xl border p-6 md:p-7 mb-8 shadow-sm bg-white/60 backdrop-blur">
+        <article className="w-full rounded-2xl border p-6 md:p-7 mb-8 shadow-xs bg-white/60 backdrop-blur-sm">
             <Link href={`/book/${meta.slug}`} >
                 <div className="grid grid-cols-[96px_1fr] sm:grid-cols-[112px_1fr] lg:grid-cols-[128px_1fr] gap-6 sm:gap-8">
                     {meta.cover && (

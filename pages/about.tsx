@@ -47,7 +47,7 @@ export default function About() {
       </section>
 
       {/* Content */}
-      <main className="flex-grow bg-slate-50 px-4 py-20 pb-32">
+      <main className="grow bg-slate-50 px-4 py-20 pb-32">
         <div className="max-w-4xl mx-auto space-y-24">
 
           {/* About Summary */}
@@ -66,7 +66,7 @@ export default function About() {
                       href="https://eottabom.notion.site/29ef74cd685d803b80a5e872f8ca6c38"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded transition"
+                      className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-sm transition"
                   >
                      Notion 경력기술서 보기
                   </a>

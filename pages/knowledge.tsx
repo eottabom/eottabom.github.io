@@ -258,7 +258,7 @@ export default function KnowledgePage({ data }: InferGetStaticPropsType<typeof g
             <Header />
             <main>
                 {/* 상단 영역: 다른 목록 페이지(Posts, Read / Keep)와 같은 히어로 */}
-                <div className="bg-gradient-to-b from-sky-50 via-emerald-50/40 to-white text-gray-800">
+                <div className="bg-linear-to-b from-sky-50 via-emerald-50/40 to-white text-gray-800">
                     <div className="mx-auto w-full px-4 py-14 text-center sm:px-6 lg:px-8">
                         <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">Knowledge Graph</h1>
                         <p className="mt-2 text-sm text-gray-400">블로그 글에서 다룬 기술 개념과 그 연결을 따라가 보세요.</p>
@@ -267,7 +267,7 @@ export default function KnowledgePage({ data }: InferGetStaticPropsType<typeof g
 
                 {/* 검색 + 분야 (sticky): Posts 페이지의 검색바와 태그 버튼과 같은 모양 */}
                 <div className="sticky top-14 z-30 bg-white/90 backdrop-blur-md">
-                    <div className="mx-auto max-w-5xl space-y-4 border-b border-gray-200 px-4 py-3 shadow-sm">
+                    <div className="mx-auto max-w-5xl space-y-4 border-b border-gray-200 px-4 py-3 shadow-xs">
                         <div className="flex justify-center">
                             <KnowledgeSearch
                                 data={data}
@@ -290,7 +290,7 @@ export default function KnowledgePage({ data }: InferGetStaticPropsType<typeof g
                                         type="button"
                                         aria-pressed={isActive}
                                         onClick={() => handleShowOverview(category.id)}
-                                        className={`flex-shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 ${
+                                        className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-medium transition-all duration-150 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-gray-300 ${
                                             isActive ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
                                         }`}
                                     >

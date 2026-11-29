@@ -587,7 +587,9 @@ export default function GraphCanvas({ subgraph, relatedNodeIds, centerCaption, s
 
     return (
         <>
-            <div ref={containerRef} className="absolute inset-0" />
+            {/* Cytoscape 는 레이어 밖 CSS 로 컨테이너에 position: relative 를 넣는다.
+                Tailwind v4 클래스는 @layer 안에 있어 이 CSS 에 지므로, 위치는 인라인 스타일로 정한다. */}
+            <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />
             {!preview && (
             <div className="absolute bottom-3 right-3 flex items-center gap-0.5">
                 <button type="button" aria-label="축소" className={controlClass} onClick={() => zoomBy(1 / ZOOM_STEP)}>

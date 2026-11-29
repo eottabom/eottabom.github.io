@@ -502,8 +502,8 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
     }
   };
 
-  const tool = 'inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900';
-  const menuBox = 'absolute left-0 top-full z-10 mt-1 min-w-[8rem] rounded-md border border-gray-200 bg-white py-1 shadow-lg';
+  const tool = 'inline-flex items-center gap-1 rounded-sm px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900';
+  const menuBox = 'absolute left-0 top-full z-10 mt-1 min-w-32 rounded-md border border-gray-200 bg-white py-1 shadow-lg';
   const menuItem = 'block w-full px-3 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50';
   // 툴바 버튼을 눌러도 textarea 의 선택 영역이 풀리지 않게 한다.
   const keepSelection = (e: React.MouseEvent) => e.preventDefault();
@@ -525,11 +525,11 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
 
   return createPortal(
     <>
-      <div className="fixed bottom-6 left-16 z-[60] flex items-center gap-2">
+      <div className="fixed bottom-6 left-16 z-60 flex items-center gap-2">
         <button
           type="button"
           onClick={toggle}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm transition ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-xs transition ${
             enabled ? 'border-blue-200 bg-blue-600 text-white' : 'border-gray-300 bg-white text-gray-600'
           }`}
           title="개발 서버에서만 보이는 버튼입니다"
@@ -541,7 +541,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
           <button
             type="button"
             onClick={openMeta}
-            className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-xs hover:bg-gray-50"
           >
             <FileText size={13} />글 정보
           </button>
@@ -557,7 +557,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
             <button
               type="button"
               onClick={() => open(hovered)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white shadow hover:bg-blue-700"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm hover:bg-blue-700"
               aria-label="이 블록 편집"
               title="편집 (더블클릭해도 열립니다)"
             >
@@ -567,7 +567,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
               <button
                 type="button"
                 onClick={() => setDiagram({ ...hoveredDiagram, isNew: false, anchor: articleAnchor(hoverBox.top) })}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-blue-200 bg-white text-blue-600 shadow hover:bg-blue-50"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-blue-200 bg-white text-blue-600 shadow-sm hover:bg-blue-50"
                 aria-label="그림 편집"
                 title={`${hoveredDiagram.kind === 'drawio' ? 'draw.io' : 'Excalidraw'} 로 이 그림 편집`}
               >
@@ -577,7 +577,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
             <button
               type="button"
               onClick={() => open(hovered, true)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-blue-200 bg-white text-blue-600 shadow hover:bg-blue-50"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-blue-200 bg-white text-blue-600 shadow-sm hover:bg-blue-50"
               aria-label="아래에 블록 추가"
               title="아래에 블록 추가"
             >
@@ -595,7 +595,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
           <button
             type="button"
             onClick={openMeta}
-            className="pointer-events-auto absolute -right-3 -top-3 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow hover:bg-blue-700"
+            className="pointer-events-auto absolute -right-3 -top-3 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-sm hover:bg-blue-700"
             title="제목, 요약, 설명, 태그, 날짜 편집 (더블클릭해도 열립니다)"
           >
             <Pencil size={12} />글 정보 편집
@@ -750,7 +750,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
             onFocus={() => setMenu(null)}
             placeholder={editing.insert ? '새 블록 내용을 입력하세요. 위 삽입 메뉴로 코드 블록, 패널, 탭, 표를 넣을 수 있습니다.' : ''}
             spellCheck={false}
-            className="block min-h-[5rem] w-full resize-none border-0 bg-white px-3 py-2 font-mono text-[13px] leading-6 text-gray-800 outline-none"
+            className="block min-h-20 w-full resize-none border-0 bg-white px-3 py-2 font-mono text-[13px] leading-6 text-gray-800 outline-hidden"
           />
           <div className="flex items-center gap-2 border-t border-gray-100 px-3 py-2">
             {!editing.insert && (
@@ -766,14 +766,14 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
               </button>
             )}
             {error && <span className="text-xs text-red-600">{error}</span>}
-            <button type="button" onClick={reset} className="ml-auto rounded px-3 py-1 text-xs text-gray-600 hover:bg-gray-100">
+            <button type="button" onClick={reset} className="ml-auto rounded-sm px-3 py-1 text-xs text-gray-600 hover:bg-gray-100">
               취소
             </button>
             <button
               type="button"
               onClick={save}
               disabled={saving}
-              className="inline-flex items-center gap-1 rounded bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-sm bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-60"
             >
               {saving && <Loader2 size={12} className="animate-spin" />}
               {editing.insert ? '추가' : '저장'}
@@ -784,7 +784,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
 
       {editing && deleteFiles && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30 p-4"
+          className="fixed inset-0 z-70 flex items-center justify-center bg-black/30 p-4"
           onMouseDown={(e) => e.target === e.currentTarget && setDeleteFiles(null)}
         >
           <div
@@ -793,7 +793,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
             tabIndex={-1}
             ref={(el) => el?.focus()}
             onKeyDown={(e) => e.key === 'Escape' && setDeleteFiles(null)}
-            className="w-full max-w-xl space-y-3 rounded-xl bg-white p-5 shadow-2xl outline-none"
+            className="w-full max-w-xl space-y-3 rounded-xl bg-white p-5 shadow-2xl outline-hidden"
           >
             <h2 className="text-base font-semibold text-gray-900">블록과 파일 삭제</h2>
             <p className="text-sm leading-6 text-gray-600">
@@ -818,21 +818,21 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
               <button
                 type="button"
                 onClick={() => setDeleteFiles(null)}
-                className="ml-auto rounded px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100"
+                className="ml-auto rounded-sm px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100"
               >
                 취소
               </button>
               <button
                 type="button"
                 onClick={() => removeBlock(false)}
-                className="rounded border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50"
+                className="rounded-sm border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50"
               >
                 블록만 삭제 (파일 유지)
               </button>
               <button
                 type="button"
                 onClick={() => removeBlock(true)}
-                className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+                className="inline-flex items-center gap-1 rounded-sm bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
               >
                 <Trash2 size={12} /> 블록과 파일 삭제
               </button>
@@ -842,7 +842,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
       )}
 
       {meta && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30 p-4" onMouseDown={(e) => e.target === e.currentTarget && reset()}>
+        <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/30 p-4" onMouseDown={(e) => e.target === e.currentTarget && reset()}>
           <form
             className="max-h-[90vh] w-full max-w-2xl space-y-3 overflow-y-auto rounded-xl bg-white p-5 shadow-2xl"
             onKeyDown={(e) => e.key === 'Escape' && reset()}
@@ -867,7 +867,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
                   rows={key === 'title' ? 1 : 3}
                   spellCheck={false}
                   onChange={(e) => setMeta({ ...meta, [key]: e.target.value.replace(/\n/g, ' ') })}
-                  className="mt-1 block w-full resize-none rounded-md border border-gray-300 px-2.5 py-1.5 text-sm leading-6 text-gray-800 [field-sizing:content] focus:border-blue-400 focus:outline-none"
+                  className="mt-1 block w-full resize-none rounded-md border border-gray-300 px-2.5 py-1.5 text-sm leading-6 text-gray-800 field-sizing-content focus:border-blue-400 focus:outline-hidden"
                 />
               </label>
             ))}
@@ -876,7 +876,7 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
               <input
                 value={meta.tags.join(', ')}
                 onChange={(e) => setMeta({ ...meta, tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-sm text-gray-800 focus:border-blue-400 focus:outline-none"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-sm text-gray-800 focus:border-blue-400 focus:outline-hidden"
               />
             </label>
             <div className="flex gap-3">
@@ -892,20 +892,20 @@ export default function DevEditor({ postId, containerSelector = 'article' }: { p
                     type="date"
                     value={meta[key]}
                     onChange={(e) => setMeta({ ...meta, [key]: e.target.value })}
-                    className="mt-1 block w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-sm text-gray-800 focus:border-blue-400 focus:outline-none"
+                    className="mt-1 block w-full rounded-md border border-gray-300 px-2.5 py-1.5 text-sm text-gray-800 focus:border-blue-400 focus:outline-hidden"
                   />
                 </label>
               ))}
             </div>
             <div className="flex items-center gap-2 pt-1">
               {error && <span className="text-xs text-red-600">{error}</span>}
-              <button type="button" onClick={reset} className="ml-auto rounded px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100">
+              <button type="button" onClick={reset} className="ml-auto rounded-sm px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100">
                 취소
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1 rounded bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+                className="inline-flex items-center gap-1 rounded-sm bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-60"
               >
                 {saving && <Loader2 size={12} className="animate-spin" />}
                 저장

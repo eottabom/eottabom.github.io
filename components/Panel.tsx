@@ -163,13 +163,13 @@ function renderText(type: InfoPanelType, children: ReactNode) {
   const [title = [], ...rest] = lines;
   const style = typeStyles[type];
 
-  const commonTextStyle = 'text-base leading-[1.6] break-words whitespace-pre-line';
+  const commonTextStyle = 'text-base leading-[1.6] wrap-break-word whitespace-pre-line';
   const titleNodes = React.Children.toArray(title);
 
   return (
       <>
         <div className={`flex gap-2 ${style.titleColor}`}>
-          <div className="flex-shrink-0 relative top-[0.2rem]">
+          <div className="shrink-0 relative top-[0.2rem]">
             {React.cloneElement(style.icon, {
               className: `w-5 h-5 ${style.titleColor}`,
             })}

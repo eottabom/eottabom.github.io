@@ -170,14 +170,14 @@ export default function ReadAndKeep({ articles }: { articles?: Article[] }) {
     } else {
         return (
             <div className="space-y-6">
-                <div className="bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-sm sticky top-14 z-30">
+                <div className="bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-xs sticky top-14 z-30">
                     <div className="max-w-5xl mx-auto px-4 py-3">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
                         <div className="relative min-w-0 flex-1">
                             {showLeft && (
                                 <button
                                     onClick={() => scroll(-1)}
-                                    className="absolute left-0 top-0 bottom-0 z-10 w-14 flex items-center justify-start pl-1.5 bg-gradient-to-r from-white via-white/90 to-transparent"
+                                    className="absolute left-0 top-0 bottom-0 z-10 w-14 flex items-center justify-start pl-1.5 bg-linear-to-r from-white via-white/90 to-transparent"
                                     aria-label="카테고리 왼쪽 스크롤"
                                 >
                                     <ChevronLeft className="w-4 h-4 text-gray-500" />
@@ -195,7 +195,7 @@ export default function ReadAndKeep({ articles }: { articles?: Article[] }) {
                                             key={name}
                                             onClick={() => { setSelected(name); }}
                                             className={`
-                                                flex-shrink-0 px-4 py-1.5 rounded-full text-[13px] font-medium
+                                                shrink-0 px-4 py-1.5 rounded-full text-[13px] font-medium
                                                 transition-all duration-150 whitespace-nowrap
                                                 ${isActive
                                                     ? "bg-gray-900 text-white"
@@ -213,7 +213,7 @@ export default function ReadAndKeep({ articles }: { articles?: Article[] }) {
                             {showRight && (
                                 <button
                                     onClick={() => scroll(1)}
-                                    className="absolute right-0 top-0 bottom-0 z-10 w-14 flex items-center justify-end pr-1.5 bg-gradient-to-l from-white via-white/90 to-transparent"
+                                    className="absolute right-0 top-0 bottom-0 z-10 w-14 flex items-center justify-end pr-1.5 bg-linear-to-l from-white via-white/90 to-transparent"
                                     aria-label="카테고리 오른쪽 스크롤"
                                 >
                                     <ChevronRight className="w-4 h-4 text-gray-500" />
@@ -225,8 +225,8 @@ export default function ReadAndKeep({ articles }: { articles?: Article[] }) {
                     <div className="flex items-center gap-2 shrink-0 sm:w-72">
                             <div className={`w-full relative rounded-full p-[1.5px] transition-all duration-300 ${
                                 query
-                                    ? "bg-gradient-to-r from-green-500 via-emerald-400 to-teal-500"
-                                    : "bg-gradient-to-r from-green-300 via-emerald-200 to-teal-300"
+                                    ? "bg-linear-to-r from-green-500 via-emerald-400 to-teal-500"
+                                    : "bg-linear-to-r from-green-300 via-emerald-200 to-teal-300"
                             }`}>
                                 <div className="relative bg-white rounded-full">
                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -237,7 +237,7 @@ export default function ReadAndKeep({ articles }: { articles?: Article[] }) {
                                         placeholder="제목, 키워드, 요약, 출처로 검색"
                                         className="w-full pl-9 pr-8 py-2 rounded-full bg-transparent
                                             text-sm text-black placeholder-gray-400
-                                            outline-none"
+                                            outline-hidden"
                                         aria-label="검색"
                                     />
                                     {query && (
@@ -253,7 +253,7 @@ export default function ReadAndKeep({ articles }: { articles?: Article[] }) {
                             </div>
 
                             {query && (
-                                <span className="flex-shrink-0 text-xs text-gray-400">{filtered.length}건</span>
+                                <span className="shrink-0 text-xs text-gray-400">{filtered.length}건</span>
                             )}
                         </div>
                         </div>
@@ -266,7 +266,7 @@ export default function ReadAndKeep({ articles }: { articles?: Article[] }) {
                     </div>
                 ) : null}
 
-                <ol className={`mt-8 rounded-xl border border-zinc-200 divide-y divide-zinc-200 overflow-hidden bg-white ${filtered.length === 0 ? "hidden" : ""}`}>
+                <ol className={`rounded-xl border border-zinc-200 divide-y divide-zinc-200 overflow-hidden bg-white ${filtered.length === 0 ? "hidden" : ""}`}>
                     {filtered.map((a, idx) => (
                         <li key={`${a.url}-${idx}`}>
                             <a

@@ -137,7 +137,7 @@ export default function ConnectReadTimeoutSimulator() {
       <div className={`relative flex flex-col justify-between rounded-lg border p-3.5 transition-all duration-300 ${border}`}>
         <div className="flex items-center justify-between">
           <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200">{label}</span>
-          <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${badgeBg}`}>{badgeText}</span>
+          <span className={`rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-bold ${badgeBg}`}>{badgeText}</span>
         </div>
 
         <div className="my-3 font-mono text-xs">
@@ -155,7 +155,7 @@ export default function ConnectReadTimeoutSimulator() {
   };
 
   return (
-    <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50 sm:px-6">
         <div className="flex rounded-lg bg-slate-200/80 p-0.5 text-xs font-semibold dark:bg-slate-800">
           {SCENARIOS.map((s) => (
@@ -165,7 +165,7 @@ export default function ConnectReadTimeoutSimulator() {
               onClick={() => { setScenario(s.key); restart(s.key); }}
               className={`rounded-md px-2.5 py-1 transition ${
                 scenario === s.key
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-100'
+                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-slate-100'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >

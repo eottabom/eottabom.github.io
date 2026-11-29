@@ -156,7 +156,7 @@ export default function PoolLifecycleDiagram() {
   const expiredCount = connections.filter((c) => c.state === 'expired').length;
 
   return (
-    <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
       {/* 1. 상단 툴바 및 뷰 모드 탭 */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50 sm:px-6">
         <div className="flex items-center gap-2">
@@ -167,7 +167,7 @@ export default function PoolLifecycleDiagram() {
               onClick={() => setViewMode('emulator')}
               className={`rounded-md px-2.5 py-1 transition ${
                 viewMode === 'emulator'
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-100'
+                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-slate-100'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
@@ -178,7 +178,7 @@ export default function PoolLifecycleDiagram() {
               onClick={() => setViewMode('fsm')}
               className={`rounded-md px-2.5 py-1 transition ${
                 viewMode === 'fsm'
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-100'
+                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-slate-100'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
@@ -194,7 +194,7 @@ export default function PoolLifecycleDiagram() {
               type="button"
               disabled={isAutoPlay}
               onClick={handleBorrow}
-              className={`rounded-md bg-blue-600 px-3 py-1.5 sm:px-2.5 sm:py-1 text-white shadow-xs transition active:scale-95 ${
+              className={`rounded-md bg-blue-600 px-3 py-1.5 sm:px-2.5 sm:py-1 text-white shadow-2xs transition active:scale-95 ${
                 isAutoPlay ? 'opacity-40 cursor-not-allowed' : 'hover:bg-blue-700'
               }`}
             >
@@ -204,7 +204,7 @@ export default function PoolLifecycleDiagram() {
               type="button"
               disabled={isAutoPlay}
               onClick={handleRelease}
-              className={`rounded-md bg-emerald-600 px-3 py-1.5 sm:px-2.5 sm:py-1 text-white shadow-xs transition active:scale-95 ${
+              className={`rounded-md bg-emerald-600 px-3 py-1.5 sm:px-2.5 sm:py-1 text-white shadow-2xs transition active:scale-95 ${
                 isAutoPlay ? 'opacity-40 cursor-not-allowed' : 'hover:bg-emerald-700'
               }`}
             >
@@ -214,7 +214,7 @@ export default function PoolLifecycleDiagram() {
               type="button"
               disabled={isAutoPlay}
               onClick={handleExpire}
-              className={`rounded-md bg-rose-600 px-3 py-1.5 sm:px-2.5 sm:py-1 text-white shadow-xs transition active:scale-95 ${
+              className={`rounded-md bg-rose-600 px-3 py-1.5 sm:px-2.5 sm:py-1 text-white shadow-2xs transition active:scale-95 ${
                 isAutoPlay ? 'opacity-40 cursor-not-allowed' : 'hover:bg-rose-700'
               }`}
             >
@@ -229,7 +229,7 @@ export default function PoolLifecycleDiagram() {
               className={`rounded-md px-3 py-1.5 sm:px-2.5 sm:py-1 transition active:scale-95 font-semibold ${
                 isAutoPlay
                   ? 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800'
-                  : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs'
               }`}
             >
               {isAutoPlay ? '⏸ Pause (일시정지)' : '▶️ Auto Play (자동 재생)'}
@@ -246,7 +246,7 @@ export default function PoolLifecycleDiagram() {
             <span className="text-slate-500 dark:text-slate-400">
               Pool Capacity: 4 slots
             </span>
-            <span className="rounded bg-slate-100 px-2 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            <span className="rounded-sm bg-slate-100 px-2 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
               PoolStats [ <span className="font-bold text-emerald-600 dark:text-emerald-400">leased: {leasedCount}</span>; available: {availableCount}; {expiredCount > 0 && <span className="font-bold text-rose-600 dark:text-rose-400">expired: {expiredCount}; </span>}max: 4 ]
             </span>
           </div>
@@ -285,7 +285,7 @@ export default function PoolLifecycleDiagram() {
                     <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
                       Socket #{conn.id}
                     </span>
-                    <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${badgeBg}`}>
+                    <span className={`rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-bold ${badgeBg}`}>
                       {badgeText}
                     </span>
                   </div>

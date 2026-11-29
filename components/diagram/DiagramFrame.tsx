@@ -45,7 +45,7 @@ type Props = {
   children: ReactNode;
 };
 
-export const frameButton = 'inline-flex items-center gap-1 rounded px-2 py-1 hover:bg-gray-100';
+export const frameButton = 'inline-flex items-center gap-1 rounded-sm px-2 py-1 hover:bg-gray-100';
 
 export default function DiagramFrame({ name, file, anchor, busy, status, error, actions, onClose, children }: Props) {
   const [fullscreen, setFullscreen] = useState(false);
@@ -61,15 +61,15 @@ export default function DiagramFrame({ name, file, anchor, busy, status, error, 
       ref={boxRef}
       className={
         fullscreen
-          ? 'fixed inset-0 z-[80] flex flex-col bg-white'
-          : 'absolute z-[55] flex flex-col overflow-hidden rounded-lg border border-blue-300 bg-white shadow-xl'
+          ? 'fixed inset-0 z-80 flex flex-col bg-white'
+          : 'absolute z-55 flex flex-col overflow-hidden rounded-lg border border-blue-300 bg-white shadow-xl'
       }
       style={fullscreen ? undefined : { top: anchor.top, left: anchor.left, width: anchor.width, height: INLINE_HEIGHT }}
     >
       <div className="flex items-center gap-3 whitespace-nowrap border-b border-gray-200 px-4 py-2 text-xs text-gray-600">
         <span className="font-medium text-gray-900">{name}</span>
         {file.editable ? (
-          <code className="rounded bg-gray-100 px-1.5 py-0.5 text-gray-700">
+          <code className="rounded-sm bg-gray-100 px-1.5 py-0.5 text-gray-700">
             {file.dir}
             <input
               value={file.name}
@@ -77,13 +77,13 @@ export default function DiagramFrame({ name, file, anchor, busy, status, error, 
               aria-label="파일 이름"
               title="처음 저장하기 전까지 바꿀 수 있습니다"
               spellCheck={false}
-              className="rounded border border-blue-300 bg-white px-1 text-gray-900 outline-none focus:border-blue-500"
+              className="rounded-sm border border-blue-300 bg-white px-1 text-gray-900 outline-hidden focus:border-blue-500"
               style={{ width: `${Math.max(file.name.length, 4) + 2}ch` }}
             />
             {file.suffix}
           </code>
         ) : (
-          <code className="rounded bg-gray-100 px-1.5 py-0.5 text-gray-700">{file.path}</code>
+          <code className="rounded-sm bg-gray-100 px-1.5 py-0.5 text-gray-700">{file.path}</code>
         )}
         {busy && <Loader2 size={13} className="animate-spin text-blue-600" />}
         <span data-diagram-status={status}>{status}</span>

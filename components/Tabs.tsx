@@ -30,7 +30,7 @@ export function Tabs({children, defaultIndex = 0, 'data-src': dataSrc }: {
                             aria-controls={`${uid}-panel-${i}`}
                             onClick={() => setActive(i)}
                             className={[
-                                'shrink-0 px-4 py-2 text-sm md:text-base select-none outline-none transition',
+                                'shrink-0 px-4 py-2 text-sm md:text-base select-none outline-hidden transition',
                                 'border-b-2 -mb-px',
                                 i === 0 ? 'rounded-tl-lg' : 'border-l border-l-gray-200',
                                 i === tabList.length - 1 ? 'rounded-tr-lg' : '',

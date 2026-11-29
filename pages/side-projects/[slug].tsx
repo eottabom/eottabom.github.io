@@ -140,7 +140,7 @@ function LayerFlow({ flow }: { flow: string }) {
     return (
         <div className="flex flex-col items-center py-1" aria-label={`다음 층과 주고받는 것: ${flow}`}>
             <span className="h-3 w-px bg-gray-300" aria-hidden />
-            <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-600 shadow-sm">
+            <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-600 shadow-xs">
                 <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden />
                 <span className="text-center">
                     {head && <strong className="font-semibold text-gray-900">{head} </strong>}
@@ -172,7 +172,7 @@ function ArchitectureSection({ architecture }: { architecture: ProjectArchitectu
                                     {layer.nodes.map((node) => {
                                         const Icon = node.icon ? ARCHITECTURE_ICONS[node.icon] : undefined;
                                         return (
-                                            <div key={node.name} className="flex gap-3 rounded-xl border border-white bg-white p-3 shadow-sm">
+                                            <div key={node.name} className="flex gap-3 rounded-xl border border-white bg-white p-3 shadow-xs">
                                                 {Icon && (
                                                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${color.icon}`}>
                                                         <Icon className="h-4 w-4" aria-hidden />
@@ -267,7 +267,7 @@ export default function ProjectDetailPage({ project }: ProjectDetailProps) {
             />
 
             {/* 목록 페이지와 같은 밝은 히어로. 태그는 오른쪽 정보 패널의 Tech Stack 과 겹쳐서 두지 않는다. */}
-            <div className="bg-gradient-to-b from-sky-50 via-emerald-50/40 to-white">
+            <div className="bg-linear-to-b from-sky-50 via-emerald-50/40 to-white">
                 <div className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6">
                     <Link href="/side-projects/" className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-900">
                         <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
@@ -325,7 +325,7 @@ export default function ProjectDetailPage({ project }: ProjectDetailProps) {
             {/* 본문을 넓게 쓰려고 목록 페이지보다 넓은 폭(6xl)을 쓰고, 정보 패널은 오른쪽 끝에 좁게 둔다. */}
             <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
                 {project.thumbnail && (
-                    <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white p-2 shadow-sm sm:p-3">
+                    <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white p-2 shadow-xs sm:p-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={project.thumbnail} alt={`${project.title} 데모`} className="w-full rounded-2xl" loading="lazy" />
                     </div>

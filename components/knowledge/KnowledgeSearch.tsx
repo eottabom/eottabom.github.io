@@ -126,7 +126,7 @@ export default function KnowledgeSearch({ data, categoryNames, categoryFilter, o
         <div className="relative w-full max-w-sm">
             <div
                 className={`relative rounded-full p-[1.5px] transition-all duration-300 ${
-                    query ? 'bg-gradient-to-r from-green-500 via-emerald-400 to-teal-500' : 'bg-gradient-to-r from-green-300 via-emerald-200 to-teal-300'
+                    query ? 'bg-linear-to-r from-green-500 via-emerald-400 to-teal-500' : 'bg-linear-to-r from-green-300 via-emerald-200 to-teal-300'
                 }`}
             >
                 <div className="relative rounded-full bg-white">
@@ -149,7 +149,7 @@ export default function KnowledgeSearch({ data, categoryNames, categoryFilter, o
                         onFocus={() => setIsOpen(true)}
                         onBlur={() => setIsOpen(false)}
                         onKeyDown={handleKeyDown}
-                        className="w-full rounded-full bg-transparent py-2 pl-9 pr-8 text-sm text-black placeholder-gray-400 outline-none"
+                        className="w-full rounded-full bg-transparent py-2 pl-9 pr-8 text-sm text-black placeholder-gray-400 outline-hidden"
                     />
                     {query && (
                         <button
@@ -193,7 +193,7 @@ export default function KnowledgeSearch({ data, categoryNames, categoryFilter, o
                                     }`}
                                 >
                                     <span className="truncate text-gray-900">{item.label}</span>
-                                    <span className="flex-shrink-0 text-xs text-gray-400">{item.meta}</span>
+                                    <span className="shrink-0 text-xs text-gray-400">{item.meta}</span>
                                 </button>
                             </li>
                         );

@@ -249,7 +249,7 @@ export default function Post({ postData, relatedPosts, postConcepts }: InferGetS
           jsonLd={[blogPostingJsonLd, breadcrumbJsonLd]}
         />
         <Header />
-        <div className="max-w-[90rem] mx-auto px-6 py-20 flex gap-16">
+        <div className="max-w-360 mx-auto px-6 py-20 flex gap-16">
           {/* Main content */}
           <main className="flex-1 prose prose-xl max-w-none break-keep text-pretty">
             <nav aria-label="breadcrumb" className="not-prose mb-4 flex items-center gap-1.5 text-sm text-gray-500">
@@ -294,7 +294,7 @@ export default function Post({ postData, relatedPosts, postConcepts }: InferGetS
             <DevEditor postId={postData.id} />
             <Giscus />
             {postConcepts.length > 0 && (
-                <div className="mt-20 p-6 border rounded-2xl bg-gray-50 shadow-sm">
+                <div className="mt-20 p-6 border rounded-2xl bg-gray-50 shadow-xs">
                   <h2 className="text-xl font-bold flex items-center gap-2 mb-2">
                     🧩 <span>이 글의 개념</span>
                   </h2>
@@ -315,12 +315,13 @@ export default function Post({ postData, relatedPosts, postConcepts }: InferGetS
                 </div>
             )}
             {relatedPosts.length > 0 && (
-                <div className={`${postConcepts.length > 0 ? 'mt-6' : 'mt-20'} p-6 border rounded-2xl bg-gray-50 shadow-sm`}>
+                <div className={`${postConcepts.length > 0 ? 'mt-6' : 'mt-20'} p-6 border rounded-2xl bg-gray-50 shadow-xs`}>
                   <h2 className="text-xl font-bold flex items-center gap-2 mb-6">
                     🏷️ <span>같은 태그의 글 보기</span>
                   </h2>
 
-                  <ul className="space-y-4">
+                  {/* 글 본문(prose)의 li 위아래 여백 대신 gap 으로 16px 간격만 둔다. v4 의 space-y 는 prose 여백을 이기지 못한다. */}
+                  <ul className="flex flex-col gap-4 [&>li]:my-0">
                     {visibleRelatedPosts.map((post) => (
                         <li key={post.id} className="flex flex-col">
                           <Link
@@ -410,7 +411,7 @@ export default function Post({ postData, relatedPosts, postConcepts }: InferGetS
 
               {/* 아래에 목차가 더 있으면 흐리게 표시한다 */}
               {showScrollHint && (
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white to-transparent" />
               )}
             </div>
           </aside>

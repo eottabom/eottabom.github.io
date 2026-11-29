@@ -146,13 +146,13 @@ export default function Home({
                     <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                         <Link
                             href="/side-projects"
-                            className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded transition"
+                            className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-sm transition"
                         >
                             View My Side Projects →
                         </Link>
                         <Link
                             href="/toolkit"
-                            className="inline-block bg-gray-800 hover:bg-gray-900 text-white font-semibold px-6 py-2 rounded transition"
+                            className="inline-block bg-gray-800 hover:bg-gray-900 text-white font-semibold px-6 py-2 rounded-sm transition"
                         >
                             View My Toolkit →
                         </Link>
@@ -160,7 +160,7 @@ export default function Home({
                             href="/playground/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-block border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 font-semibold px-6 py-2 rounded transition"
+                            className="inline-block border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 font-semibold px-6 py-2 rounded-sm transition"
                         >
                             Open Playground →
                         </a>
@@ -194,7 +194,7 @@ export default function Home({
 
                             <Link
                                 href={`/post/${latest.id}`}
-                                className="inline-block mt-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded transition"
+                                className="inline-block mt-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-sm transition"
                             >
                                 Continue Reading →
                             </Link>
@@ -215,7 +215,7 @@ export default function Home({
 
                                 <Link
                                     href="/book"
-                                    className="inline-block bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded transition"
+                                    className="inline-block bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded-sm transition"
                                 >
                                     Read All Books →
                                 </Link>
@@ -240,7 +240,7 @@ export default function Home({
                                 {rest.map(({ id, title }, idx) => (
                                     <Link key={id} href={`/post/${id}`}>
                                         <div
-                                            className="flex flex-col justify-end p-6 h-48 sm:h-64 rounded-xl text-white shadow hover:shadow-xl transition"
+                                            className="flex flex-col justify-end p-6 h-48 sm:h-64 rounded-xl text-white shadow-sm hover:shadow-xl transition"
                                             style={{
                                                 backgroundImage: bgImages[idx]
                                                     ? `url(${bgImages[idx]})`
@@ -249,7 +249,7 @@ export default function Home({
                                                 backgroundPosition: 'center',
                                             }}
                                         >
-                                            <h3 className="text-lg font-semibold leading-snug bg-black/50 p-2 rounded">
+                                            <h3 className="text-lg font-semibold leading-snug bg-black/50 p-2 rounded-sm">
                                                 {title}
                                             </h3>
                                         </div>

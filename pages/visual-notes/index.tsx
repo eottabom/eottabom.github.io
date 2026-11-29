@@ -18,8 +18,8 @@ export default function VisualNotesPage() {
                     <p className="mt-4 max-w-2xl text-base leading-8 text-gray-600">긴 글의 핵심을 한 장씩 살펴보세요. 개념이 궁금해지면 원문에서 코드와 자세한 설명을 읽을 수 있어요.</p>
                     <div className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                         {visualNotes.map((note) => (
-                            <Link key={note.slug} href={`/visual-notes/${note.slug}/`} className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">
-                                <div className="relative aspect-[4/3] overflow-hidden bg-[#e8e5d8] px-7 pt-7">
+                            <Link key={note.slug} href={`/visual-notes/${note.slug}/`} className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs transition-shadow hover:shadow-lg focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-emerald-700">
+                                <div className="relative aspect-4/3 overflow-hidden bg-[#e8e5d8] px-7 pt-7">
                                     <span className="text-xs font-bold uppercase tracking-widest text-emerald-800">{note.category}</span>
                                     {/* 썸네일은 아래 제목을 되풀이하지 않고 표지 카드의 두 줄(heading, emphasis)을 그대로 보여 준다. */}
                                     <strong className="relative z-10 mt-4 block text-2xl font-extrabold leading-snug tracking-tight text-gray-900 break-keep">

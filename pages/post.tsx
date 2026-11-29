@@ -84,7 +84,7 @@ function TagScroller({ tagList, tagCounts, selectedTag, globalSearch, onSelect }
             {showLeft && (
                 <button
                     onClick={() => scroll(-1)}
-                    className="absolute left-0 top-0 bottom-0 z-10 w-14 flex items-center justify-start pl-1.5 bg-gradient-to-r from-white via-white/90 to-transparent"
+                    className="absolute left-0 top-0 bottom-0 z-10 w-14 flex items-center justify-start pl-1.5 bg-linear-to-r from-white via-white/90 to-transparent"
                     aria-label="태그 왼쪽 스크롤"
                 >
                     <ChevronLeft className="w-4 h-4 text-gray-500" />
@@ -102,7 +102,7 @@ function TagScroller({ tagList, tagCounts, selectedTag, globalSearch, onSelect }
                             key={tag}
                             onClick={() => onSelect(tag)}
                             className={`
-                                flex-shrink-0 px-4 py-1.5 rounded-full text-[13px] font-medium
+                                shrink-0 px-4 py-1.5 rounded-full text-[13px] font-medium
                                 transition-all duration-150 whitespace-nowrap
                                 ${isActive
                                     ? "bg-gray-900 text-white"
@@ -124,7 +124,7 @@ function TagScroller({ tagList, tagCounts, selectedTag, globalSearch, onSelect }
             {showRight && (
                 <button
                     onClick={() => scroll(1)}
-                    className="absolute right-0 top-0 bottom-0 z-10 w-14 flex items-center justify-end pr-1.5 bg-gradient-to-l from-white via-white/90 to-transparent"
+                    className="absolute right-0 top-0 bottom-0 z-10 w-14 flex items-center justify-end pr-1.5 bg-linear-to-l from-white via-white/90 to-transparent"
                     aria-label="태그 오른쪽 스크롤"
                 >
                     <ChevronRight className="w-4 h-4 text-gray-500" />
@@ -232,7 +232,7 @@ export default function PostPage({ postsByTag, tagCounts }: Props) {
         ? "Posts sorted by last updated timestamp (falls back to created date)."
         : `Posts related to the '${selectedTag}' category.`;
 
-    const tagGradient = `bg-gradient-to-b ${GRADIENTS[gradientIndex % GRADIENTS.length]}`;
+    const tagGradient = `bg-linear-to-b ${GRADIENTS[gradientIndex % GRADIENTS.length]}`;
 
     const otherTags = Object.keys(tagCounts).filter(t => t !== 'latest' && t !== 'updated');
     const tagList = ['latest', 'updated', ...otherTags.sort((a, b) => a.localeCompare(b))];
@@ -277,13 +277,13 @@ export default function PostPage({ postsByTag, tagCounts }: Props) {
 
                 {/* 검색 + 태그 (sticky) */}
                 <div className="bg-white/90 backdrop-blur-md sticky top-14 z-30">
-                    <div className="max-w-5xl mx-auto px-4 py-3 space-y-4 border-b border-gray-200 shadow-sm">
+                    <div className="max-w-5xl mx-auto px-4 py-3 space-y-4 border-b border-gray-200 shadow-xs">
                         {/* 검색바 */}
                         <div className="flex items-center justify-center gap-3">
                             <div className={`w-full max-w-sm relative rounded-full p-[1.5px] transition-all duration-300 ${
                                 query
-                                    ? "bg-gradient-to-r from-green-500 via-emerald-400 to-teal-500"
-                                    : "bg-gradient-to-r from-green-300 via-emerald-200 to-teal-300"
+                                    ? "bg-linear-to-r from-green-500 via-emerald-400 to-teal-500"
+                                    : "bg-linear-to-r from-green-300 via-emerald-200 to-teal-300"
                             }`}>
                                 <div className="relative bg-white rounded-full">
                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -294,7 +294,7 @@ export default function PostPage({ postsByTag, tagCounts }: Props) {
                                         placeholder={searchPlaceholder}
                                         className="w-full pl-9 pr-8 py-2 rounded-full bg-transparent
                                             text-sm text-black placeholder-gray-400
-                                            outline-none"
+                                            outline-hidden"
                                         aria-label="검색"
                                     />
                                     {query && (
@@ -315,7 +315,7 @@ export default function PostPage({ postsByTag, tagCounts }: Props) {
                                 role="switch"
                                 aria-checked={globalSearch}
                                 onClick={() => { setGlobalSearch(v => !v); setVisibleCount(10); }}
-                                className="flex-shrink-0 flex items-center gap-2"
+                                className="shrink-0 flex items-center gap-2"
                                 title="켜면 선택한 태그와 상관없이 모든 글에서 검색합니다"
                             >
                                 <span className={`
@@ -331,7 +331,7 @@ export default function PostPage({ postsByTag, tagCounts }: Props) {
                             </button>
 
                             {query && (
-                                <span className="flex-shrink-0 text-xs text-gray-400">{filteredPosts.length}건</span>
+                                <span className="shrink-0 text-xs text-gray-400">{filteredPosts.length}건</span>
                             )}
                         </div>
 
@@ -353,7 +353,7 @@ export default function PostPage({ postsByTag, tagCounts }: Props) {
                             <Link
                                 key={id}
                                 href={`/post/${id}`}
-                                className="group flex flex-col justify-between p-6 min-h-[200px] rounded-2xl border border-gray-200 bg-white shadow-sm hover:shadow-md hover:-translate-y-1 hover:bg-gray-50 transition duration-200 ease-in-out"
+                                className="group flex flex-col justify-between p-6 min-h-[200px] rounded-2xl border border-gray-200 bg-white shadow-xs hover:shadow-md hover:-translate-y-1 hover:bg-gray-50 transition duration-200 ease-in-out"
                             >
                                 <div className="space-y-2">
                                     <h2 className="text-xl font-extrabold leading-snug text-gray-900 group-hover:text-blue-600 transition">

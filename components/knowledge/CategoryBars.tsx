@@ -33,7 +33,7 @@ export default function CategoryBars({ categories, onSelect, onHover }: Category
                     >
                         <span className="flex items-center justify-between text-sm text-gray-700 group-hover:text-gray-900">
                             <span className="flex items-center gap-2">
-                                <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: categoryColor(id) }} aria-hidden />
+                                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: categoryColor(id) }} aria-hidden />
                                 {name}
                             </span>
                             <span className="text-xs text-gray-400">{count}</span>

@@ -92,7 +92,7 @@ export default function BookDetail({mdxSource, slug, title, author, date, update
               jsonLd={bookJsonLd}
             />
 
-            <div className="max-w-[90rem] mx-auto px-6 py-20 flex gap-16">
+            <div className="max-w-360 mx-auto px-6 py-20 flex gap-16">
                 {/* Main */}
                 <main className="flex-1 prose prose-xl max-w-none">
                     <h1 className="text-4xl font-bold mb-4">{title}</h1>
@@ -110,7 +110,7 @@ export default function BookDetail({mdxSource, slug, title, author, date, update
                             className="mx-auto mb-6
                                       w-48 sm:w-56 lg:w-64
                                       object-cover
-                                      rounded-xl shadow-sm"
+                                      rounded-xl shadow-xs"
                             loading="lazy"
                             width={384} height={512} // CLS 방지용 대략치
                         />

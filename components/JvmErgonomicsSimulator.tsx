@@ -67,7 +67,7 @@ export default function JvmErgonomicsSimulator() {
           onClick={() => onSelect(value)}
           className={`rounded-md px-2.5 py-1 font-mono transition ${
             current === value
-              ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-100'
+              ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-slate-100'
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
@@ -116,7 +116,7 @@ export default function JvmErgonomicsSimulator() {
   ];
 
   return (
-    <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="my-8 rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
       <div className="space-y-3 border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50 sm:px-6">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <div className="flex items-center gap-2">

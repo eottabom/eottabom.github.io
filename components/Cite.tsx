@@ -35,7 +35,7 @@ export default function Cite({ children, 'data-src': dataSrc }: CiteProps) {
         </span>
       </div>
       {hasSource && (
-        <figcaption className="mt-6 text-right text-sm text-gray-500 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-gray-700">
+        <figcaption className="mt-6 text-right text-sm text-gray-500 [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-gray-700">
           {(last as ReactElement).props.children}
         </figcaption>
       )}

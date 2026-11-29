@@ -91,7 +91,7 @@ export default function Header() {
                         onClick={() => setLabOpen((value) => !value)}
                         className={`
                             px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all duration-200 flex items-center gap-1.5
-                            ${labOpen ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-800"}
+                            ${labOpen ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-800"}
                         `}
                         aria-expanded={labOpen}
                         aria-haspopup="menu"
@@ -141,7 +141,7 @@ export default function Header() {
     );
 
     return (
-        <header className="sticky top-0 z-50 bg-white shadow-sm relative">
+        <header className="sticky top-0 z-50 bg-white shadow-xs relative">
             <div className="px-6 h-14 flex items-center justify-between">
                 {/* Brand */}
                 <Link href="/" className="flex items-center gap-1.5 group font-mono">
@@ -164,7 +164,7 @@ export default function Header() {
                                 className={`
                                     px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all duration-200 flex items-center gap-1.5
                                     ${isActive(it.href)
-                                        ? "bg-white text-gray-900 shadow-sm"
+                                        ? "bg-white text-gray-900 shadow-xs"
                                         : "text-gray-500 hover:text-gray-800"
                                     }
                                 `}
@@ -186,7 +186,7 @@ export default function Header() {
                                 className={`
                                     px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all duration-200 flex items-center gap-1.5
                                     ${isActive(it.href)
-                                        ? "bg-white text-gray-900 shadow-sm"
+                                        ? "bg-white text-gray-900 shadow-xs"
                                         : "text-gray-500 hover:text-gray-800"
                                     }
                                 `}
@@ -213,7 +213,7 @@ export default function Header() {
                 >
                     <span className={`block w-[18px] h-[2px] bg-gray-700 rounded-full transition-all duration-300 ${open ? "rotate-45 translate-y-[7px]" : ""}`} />
                     <span className={`block w-[18px] h-[2px] bg-gray-700 rounded-full transition-all duration-300 ${open ? "opacity-0" : ""}`} />
-                    <span className={`block w-[18px] h-[2px] bg-gray-700 rounded-full transition-all duration-300 ${open ? "-rotate-45 -translate-y-[7px]" : ""}`} />
+                    <span className={`block w-[18px] h-[2px] bg-gray-700 rounded-full transition-all duration-300 ${open ? "-rotate-45 translate-y-[-7px]" : ""}`} />
                 </button>
             </div>
 

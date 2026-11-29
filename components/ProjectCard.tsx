@@ -34,9 +34,9 @@ export function TechChip({ children }: { children: string }) {
 export default function ProjectCard({ project }: { project: Project }) {
     const href = `/side-projects/${project.slug}/`;
     return (
-        <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
+        <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xs transition duration-200 hover:-translate-y-1 hover:shadow-lg">
             <Link href={href} className="block" tabIndex={-1} aria-hidden>
-                <div className="aspect-[16/10] overflow-hidden border-b border-gray-100 bg-gray-50">
+                <div className="aspect-16/10 overflow-hidden border-b border-gray-100 bg-gray-50">
                     {project.thumbnail ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img

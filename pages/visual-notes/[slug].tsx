@@ -37,7 +37,7 @@ export default function VisualNoteDetail({ note }: Props) {
                     <div className="max-w-lg mx-auto lg:mx-0">
                         <Link href="/visual-notes/" className="text-sm font-semibold text-emerald-800 hover:underline">← Visual Notes</Link>
                         <p className="mt-9 text-xs font-extrabold uppercase tracking-[.16em] text-emerald-700">Visual Notes / {note.category}</p>
-                        <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight text-gray-900 break-keep sm:text-5xl lg:text-4xl">
+                        <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight text-gray-900 break-keep sm:text-5xl sm:leading-none lg:text-4xl lg:leading-10">
                             {/* 쉼표 뒤를 먼저 줄바꿈하도록 구절마다 inline-block 으로 묶는다. "Warm-up" 처럼 하이픈에서 끊기는 것도 막는다. */}
                             {note.title.split(', ').map((part, index, parts) => (
                                 <span key={part} className="inline-block">{part}{index < parts.length - 1 ? ',' : ''}&nbsp;</span>
@@ -46,7 +46,7 @@ export default function VisualNoteDetail({ note }: Props) {
                         <p className="mt-5 text-base leading-8 text-gray-600 break-keep">{note.subtitle}</p>
                         <Link href={`/post/${note.sourceSlug}/`} className="mt-5 inline-block text-sm font-semibold text-emerald-800 underline underline-offset-4 sm:mt-7">원문 읽기 ↗</Link>
                     </div>
-                    <div className="mx-auto mt-10 w-full max-w-[34.375rem] lg:mt-0">
+                    <div className="mx-auto mt-10 w-full max-w-137.5 lg:mt-0">
                         <VisualNotePlayer note={note} />
                     </div>
                 </main>

@@ -39,7 +39,7 @@ const shortTitle = (title: string): string => title.split(' - ')[0];
 
 // 그래프의 개념 노드와 같은 모양(분야 색으로 채운 원)이다. 색은 데이터에 따라 달라지므로 인라인 스타일로 준다.
 const Dot = ({ color }: { color: string }) => (
-    <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden />
+    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden />
 );
 
 // 세 화면(개념, 글, 분야)이 같이 쓰는 맨 위 한 줄. 위치 경로는 그래프 왼쪽 위에 이미 있으므로 여기에는 두지 않는다.
@@ -47,7 +47,7 @@ const Dot = ({ color }: { color: string }) => (
 const PanelHeader = ({ left, right }: { left?: ReactNode; right: string }) => (
     <div className="flex items-center justify-between gap-3 text-xs">
         <div className="flex min-w-0 items-center gap-1 text-gray-500">{left}</div>
-        <span className="flex-shrink-0 text-gray-400">{right}</span>
+        <span className="shrink-0 text-gray-400">{right}</span>
     </div>
 );
 
@@ -96,7 +96,7 @@ const SectionLinks = ({ label, sections }: { label: string; sections: Evidence[]
 
 // children 자리에 화면마다 다른 부가 정보(이 개념이 나오는 절, 겹치는 개념)를 넣는다.
 const ArticleCard = ({ article, onSelect, children }: { article: Article; onSelect: DetailPanelProps['onSelect']; children?: ReactNode }) => (
-    <li className="group rounded-xl border border-gray-200 bg-white p-4 transition hover:border-gray-300 hover:shadow-sm">
+    <li className="group rounded-xl border border-gray-200 bg-white p-4 transition hover:border-gray-300 hover:shadow-xs">
         <button
             type="button"
             onClick={() => onSelect({ kind: 'article', id: article.id })}
@@ -139,7 +139,7 @@ const MoreArticleList = ({ articles, renderCard }: { articles: Article[]; render
 
 const DocumentLink = ({ href, children }: { href: string; children: ReactNode }) => (
     <a href={href} className="flex items-start gap-2 text-[13px] leading-snug text-gray-600 hover:text-blue-600">
-        <FileText className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-gray-400" aria-hidden />
+        <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden />
         <span>{children}</span>
     </a>
 );
@@ -255,7 +255,7 @@ const ArticleConceptRow = ({ concept, article, index, onExplore }: { concept: Co
                 <Dot color={categoryColor(concept.category)} />
                 {concept.name}
             </button>
-            <span className="flex-shrink-0 text-xs text-gray-400">{index.categoryNames.get(concept.category) ?? concept.category}</span>
+            <span className="shrink-0 text-xs text-gray-400">{index.categoryNames.get(concept.category) ?? concept.category}</span>
         </div>
         <p className="mt-1 line-clamp-2 pl-4 text-[13px] leading-relaxed text-gray-600">{concept.description}</p>
         <div className="pl-4">

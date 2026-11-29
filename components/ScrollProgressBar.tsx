@@ -18,7 +18,7 @@ export default function ScrollProgressBar() {
     return (
         <div className="absolute left-0 bottom-0 w-full h-1 z-10 bg-transparent pointer-events-none">
             <div
-                className="h-full bg-gradient-to-r from-sky-500 via-blue-600 to-emerald-500 transition-all duration-150"
+                className="h-full bg-linear-to-r from-sky-500 via-blue-600 to-emerald-500 transition-all duration-150"
                 style={{ width: `${scrollProgress}%` }}
             />
         </div>

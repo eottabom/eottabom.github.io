@@ -185,7 +185,7 @@ export default function G1GCSimulator() {
               color: region.type === 'F' ? colorConfig.text : (region.fill > 50 ? '#fff' : '#000'),
               border: `1px solid ${region.type === 'F' ? '#d1d5db' : colorConfig.fill}`,
               transition: 'background 0.2s ease',
-            }} className="h-8 sm:h-12 flex items-center justify-center font-bold text-xs rounded">
+            }} className="h-8 sm:h-12 flex items-center justify-center font-bold text-xs rounded-sm">
               {region.type}
             </div>
           );
@@ -201,7 +201,7 @@ export default function G1GCSimulator() {
           { label: 'Humongous', color: COLORS.H.fill },
         ].map(({ label, color }) => (
           <div key={label} className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full inline-block flex-shrink-0" style={{ backgroundColor: color }} />
+            <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: color }} />
             {label}
           </div>
         ))}

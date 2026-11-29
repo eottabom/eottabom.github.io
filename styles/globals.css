@@ -1,210 +1,238 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+/*
+  v3 에서는 Tailwind 와 이 파일, Prism 테마가 모두 레이어 없이 선택자 우선순위로 겨뤘다.
+  v4 는 Tailwind 를 @layer 안에 넣고, 레이어 밖 CSS 는 우선순위와 상관없이 레이어 안 CSS 를 이긴다.
+  그래서 Prism 테마와 이 파일의 사이트 규칙을 Tailwind 레이어 다음의 legacy 레이어 하나에 순서대로 모아 v3 와 같은 우선순위로 겨루게 한다.
+*/
+@import 'prism-themes/themes/prism-one-light.css' layer(legacy);
 
-:root {
-  color-scheme: light;
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --font-display: 'Inter', sans-serif;
 }
 
-/* 목차, 제목 링크로 이동할 때 고정 헤더(56px)에 제목이 가려지지 않도록 여백을 둔다. */
-html {
-  scroll-padding-top: 72px;
-}
+/*
+  Tailwind CSS v4 에서 기본 테두리 색이 currentcolor 로 바뀌어서, v3 처럼 보이도록 gray-200 을 기본값으로 둔다.
+  이 규칙을 지우려면 기본 테두리 색에 기대는 요소마다 테두리 색 클래스를 직접 붙여야 한다.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
 
-body {
-  @apply bg-white text-gray-900 font-display leading-relaxed;
-}
-
-.post-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.5rem;
-  margin-top: 2rem;
-}
-
-.prose pre code {
-  line-height: 1.6;
-  overflow-x: visible;
-  white-space: pre-wrap;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-}
-
-.prose pre {
-  padding: 1rem;
-}
-
-/* Prism 이 TOML 섹션, Markdown 표에 붙이는 .table 이 Tailwind 의 .table(display: table) 과 겹쳐 줄이 끊기지 않게 한다. */
-.prose pre code .token.table {
-  display: inline;
-}
-
-/* ```mermaid 블록(components/Mermaid.tsx). 넓은 다이어그램은 이 영역 안에서만 좌우로 스크롤한다. */
-.mermaid-diagram {
-  margin: 1.5rem 0;
-  overflow-x: auto;
-  text-align: center;
-}
-
-.mermaid-diagram svg {
-  max-width: 100%;
-  height: auto;
-  /* Tailwind 기본 스타일이 svg 를 block 으로 만들어서 text-align 대신 margin 으로 가운데 정렬한다. */
-  margin: 0 auto;
-}
-
-/* 좁은 화면에서는 원래 폭보다 줄이지 않고, 그림 영역 안에서 좌우로 스크롤한다. */
-@media (max-width: 640px) {
-  .mermaid-diagram svg {
-    min-width: var(--mermaid-width, auto);
+  /* v4 는 버튼 커서를 기본 화살표로 바꿨다. v3 처럼 누를 수 있는 버튼에는 손가락 커서를 둔다. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
   }
 }
 
-/* 흐름도 화살표 라벨. SVG 텍스트에는 배경 사각형이 없어서, 글자 둘레에 흰 테두리를 둘러 지나가는 선을 가린다. */
-.mermaid-diagram .edgeLabel text {
-  paint-order: stroke;
-  stroke: #ffffff;
-  stroke-width: 6px;
-  stroke-linejoin: round;
+@utility fix-matching-spacing {
+  margin-top: -1px;
+  letter-spacing: -0.01em;
 }
 
-.mermaid-diagram rect.actor {
-  filter: drop-shadow(1px 2px 2px rgb(15 23 42 / 0.12));
-}
-
-.mermaid-diagram--pending {
-  text-align: left;
-}
-
-.mermaid-diagram__error {
-  font-size: 0.875rem;
-  color: #b91c1c;
-}
-
-.code-block {
-  margin: 1.5rem 0;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  border: 1px solid #e5e7eb;
-}
-
-.code-block pre {
-  margin: 0 !important;
-  border-radius: 0 !important;
-}
-
-.code-block-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.3rem 0.75rem;
-  background-color: hsl(230, 1%, 94%);
-  border-bottom: 1px solid #e5e7eb;
-  font-size: 0.7rem;
-  line-height: 1.4;
-  color: #6b7280;
-}
-
-.code-block-lang {
-  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.code-block-copy {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  padding: 0.15rem;
-  border-radius: 0.25rem;
-  background-color: transparent;
-  color: #6b7280;
-}
-
-.code-block-copy:hover {
-  background-color: #d1d5db;
-  color: #1f2937;
-}
-
-@media (max-width: 640px) {
-  .prose pre {
-    padding: 0.75rem;
+@layer legacy {
+  :root {
+    color-scheme: light;
   }
 
+  /* 목차, 제목 링크로 이동할 때 고정 헤더(56px)에 제목이 가려지지 않도록 여백을 둔다. */
+  html {
+    scroll-padding-top: 72px;
+  }
+
+  body {
+    @apply bg-white text-gray-900 font-display leading-relaxed;
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  /* 아래 code 규칙(인라인 코드용 굵기, 여백, 모서리)이 코드 블록에는 적용되지 않게 되돌린다.
+     v3 에서는 typography 의 pre code 규칙이 선택자 우선순위로 이겼지만, v4 에서는 아래 레이어라 여기서 직접 정한다. */
   .prose pre code {
-    font-size: 0.8rem !important;
+    font-weight: 400;
+    padding: 0;
+    border-radius: 0;
+    line-height: 1.6;
+    overflow-x: visible;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  /* Prism 이 TOML 섹션, Markdown 표에 붙이는 .table 이 Tailwind 의 .table(display: table) 과 겹쳐 줄이 끊기지 않게 한다. */
+  .prose pre code .token.table {
+    display: inline;
+  }
+
+  /* ```mermaid 블록(components/Mermaid.tsx). 넓은 다이어그램은 이 영역 안에서만 좌우로 스크롤한다. */
+  .mermaid-diagram {
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+
+  .mermaid-diagram svg {
+    max-width: 100%;
+    height: auto;
+    /* Tailwind 기본 스타일이 svg 를 block 으로 만들어서 text-align 대신 margin 으로 가운데 정렬한다. */
+    margin: 0 auto;
+  }
+
+  /* 좁은 화면에서는 원래 폭보다 줄이지 않고, 그림 영역 안에서 좌우로 스크롤한다. */
+  @media (max-width: 640px) {
+    .mermaid-diagram svg {
+      min-width: var(--mermaid-width, auto);
+    }
+  }
+
+  /* 흐름도 화살표 라벨. SVG 텍스트에는 배경 사각형이 없어서, 글자 둘레에 흰 테두리를 둘러 지나가는 선을 가린다. */
+  .mermaid-diagram .edgeLabel text {
+    paint-order: stroke;
+    stroke: #ffffff;
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+
+  .mermaid-diagram rect.actor {
+    filter: drop-shadow(1px 2px 2px rgb(15 23 42 / 0.12));
+  }
+
+  .mermaid-diagram--pending {
+    text-align: left;
+  }
+
+  .mermaid-diagram__error {
+    font-size: 0.875rem;
+    color: #b91c1c;
+  }
+
+  .code-block {
+    margin: 1.5rem 0;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+  }
+
+  .code-block pre {
+    margin: 0 !important;
+    border-radius: 0 !important;
   }
 
   .code-block-header {
-    padding: 0.35rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.3rem 0.75rem;
+    background-color: hsl(230, 1%, 94%);
+    border-bottom: 1px solid #e5e7eb;
     font-size: 0.7rem;
+    line-height: 1.4;
+    color: #6b7280;
   }
 
-  /* 아이콘 크기는 그대로 두고 누르는 영역만 32px 로 키운다. */
+  .code-block-lang {
+    font-family:
+      'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas,
+      monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
   .code-block-copy {
-    padding: 0.6rem;
-    margin: -0.45rem -0.6rem -0.45rem 0;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 0.15rem;
+    border-radius: 0.25rem;
+    background-color: transparent;
+    color: #6b7280;
   }
-}
 
-.prose {
-  max-width: 100% !important;
-}
-
-.prose {
-  font-size: 1rem;
-  line-height: 2;
-}
-
-.prose p {
-  font-size: 1rem !important;
-  line-height: 2 !important;
-}
-
-.prose li,
-.prose table {
-  font-size: 1rem !important;
-  line-height: 1.5 !important;
-}
-
-/* 본문(1rem)과 h3(1.5rem) 사이. #### Q. 같은 소제목이 본문과 구분되도록 키운다. */
-.prose h4 {
-  font-size: 1.2rem;
-  line-height: 1.6;
-}
-
-.prose code {
-  font-size: 0.875em !important;
-  line-height: 1.5 !important;
-}
-
-.prose li > ul,
-.prose li > ol {
-  padding-left: 1rem !important;
-}
-
-.custom-quote {
-  @apply border-l-4 border-gray-300 pl-4 italic text-gray-800;
-}
-
-.custom-quote footer {
-  @apply text-right mt-2 font-medium text-sm text-gray-500;
-}
-
-.scrollbar-hide {
-  -ms-overflow-style: none; /* IE/Edge */
-  scrollbar-width: none; /* Firefox */
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none; /* Chrome/Safari */
-}
-
-@layer utilities {
-  .fix-matching-spacing {
-    margin-top: -1px;
-    letter-spacing: -0.01em;
+  .code-block-copy:hover {
+    background-color: #d1d5db;
+    color: #1f2937;
   }
-}
+
+  @media (max-width: 640px) {
+    .prose pre code {
+      font-size: 0.8rem !important;
+    }
+
+    .code-block-header {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.7rem;
+    }
+
+    /* 아이콘 크기는 그대로 두고 누르는 영역만 32px 로 키운다. */
+    .code-block-copy {
+      padding: 0.6rem;
+      margin: -0.45rem -0.6rem -0.45rem 0;
+    }
+  }
+
+  .prose {
+    max-width: 100% !important;
+  }
+
+  .prose {
+    font-size: 1rem;
+    line-height: 2;
+  }
+
+  .prose p {
+    font-size: 1rem !important;
+    line-height: 2 !important;
+  }
+
+  .prose li,
+  .prose table {
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+  }
+
+  /* 본문(1rem)과 h3(1.5rem) 사이. #### Q. 같은 소제목이 본문과 구분되도록 키운다. */
+  .prose h4 {
+    font-size: 1.2rem;
+    line-height: 1.6;
+  }
+
+  .prose code {
+    font-size: 0.875em !important;
+    line-height: 1.5 !important;
+  }
+
+  .prose li > ul,
+  .prose li > ol {
+    padding-left: 1rem !important;
+  }
+
+  .custom-quote {
+    @apply border-l-4 border-gray-300 pl-4 italic text-gray-800;
+  }
+
+  .custom-quote footer {
+    @apply text-right mt-2 font-medium text-sm text-gray-500;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none; /* IE/Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+  }
 
 code {
   background-color: #fffde7;
@@ -305,4 +333,12 @@ pre[class*='language-'] {
     max-width: 16rem;
     word-break: keep-all;
   }
+}
+
+/* 본문 인라인 코드는 typography 처럼 600 굵기와 prose 코드 색을 쓴다. v3 에서는 typography 규칙이 위 code 규칙을 우선순위로 이겼다.
+   not-prose 안(패널 등)은 v3 처럼 위 code 규칙을 그대로 쓴다. */
+.prose :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  font-weight: 600;
+  color: var(--tw-prose-code);
+}
 }

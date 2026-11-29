@@ -86,7 +86,7 @@ export default function ScreenshotCarousel({ screenshots }: { screenshots: Proje
                 <div
                     ref={trackRef}
                     onScroll={handleScroll}
-                    className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth scrollbar-none [&::-webkit-scrollbar]:hidden"
                 >
                     {screenshots.map((shot, index) => (
                         <figure
@@ -105,7 +105,7 @@ export default function ScreenshotCarousel({ screenshots }: { screenshots: Proje
                                 <img
                                     src={shot.src}
                                     alt={shot.caption}
-                                    className="aspect-[16/10] w-full object-contain"
+                                    className="aspect-16/10 w-full object-contain"
                                     loading={index === 0 ? "eager" : "lazy"}
                                 />
                             </button>
@@ -122,7 +122,7 @@ export default function ScreenshotCarousel({ screenshots }: { screenshots: Proje
                             type="button"
                             aria-label="이전 스크린샷"
                             onClick={() => goTo(current - 1)}
-                            className="absolute left-3 top-[42%] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 text-gray-700 shadow-sm transition hover:bg-white hover:text-gray-900"
+                            className="absolute left-3 top-[42%] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 text-gray-700 shadow-xs transition hover:bg-white hover:text-gray-900"
                         >
                             <ChevronLeft className="h-5 w-5" aria-hidden />
                         </button>
@@ -130,7 +130,7 @@ export default function ScreenshotCarousel({ screenshots }: { screenshots: Proje
                             type="button"
                             aria-label="다음 스크린샷"
                             onClick={() => goTo(current + 1)}
-                            className="absolute right-3 top-[42%] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 text-gray-700 shadow-sm transition hover:bg-white hover:text-gray-900"
+                            className="absolute right-3 top-[42%] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 text-gray-700 shadow-xs transition hover:bg-white hover:text-gray-900"
                         >
                             <ChevronRight className="h-5 w-5" aria-hidden />
                         </button>
@@ -159,7 +159,7 @@ export default function ScreenshotCarousel({ screenshots }: { screenshots: Proje
                     role="dialog"
                     aria-modal="true"
                     aria-label={`${screenshots[zoomed].caption} 확대 보기`}
-                    className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/85 p-4 sm:p-8"
+                    className="fixed inset-0 z-100 flex flex-col items-center justify-center bg-black/85 p-4 sm:p-8"
                     onClick={() => setZoomed(null)}
                 >
                     <button
