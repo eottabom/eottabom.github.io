@@ -342,3 +342,40 @@ pre[class*='language-'] {
   color: var(--tw-prose-code);
 }
 }
+
+/* 어떠냥 마스코트 (components/mascot/Eotteonyang.tsx) */
+.cat-idle {
+  transform-origin: 50% 100%;
+  animation: cat-breathe 2.8s ease-in-out infinite;
+}
+.cat-blink {
+  opacity: 0;
+  animation: cat-blink 4.6s infinite;
+}
+.cat-jump {
+  transform-origin: 50% 100%;
+}
+.cat-hover:hover .cat-jump {
+  animation: cat-jump 0.6s ease-out;
+}
+@keyframes cat-breathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-2px) scale(1.01, 0.985); }
+}
+@keyframes cat-blink {
+  0%, 88% { opacity: 0; }
+  88.1%, 91% { opacity: 1; }
+  91.1%, 94% { opacity: 0; }
+  94.1%, 96.5% { opacity: 1; }
+  96.6%, 100% { opacity: 0; }
+}
+@keyframes cat-jump {
+  0% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.08, 0.9); }
+  45% { transform: translateY(-22px) scale(0.95, 1.06); }
+  75% { transform: translateY(0) scale(1.06, 0.94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-idle, .cat-blink, .cat-hover:hover .cat-jump { animation: none; }
+}

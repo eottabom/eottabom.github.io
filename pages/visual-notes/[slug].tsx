@@ -4,6 +4,7 @@ import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Seo from '../../components/Seo';
 import VisualNotePlayer from '../../components/visual-notes/VisualNotePlayer';
+import { CatSays } from '../../components/mascot/Eotteonyang';
 import { getVisualNote, visualNotes, type VisualNote } from '../../lib/visual-notes';
 import { contentFrames, frameLines, frameTitle, visualNoteJsonLd, type VisualNoteSource } from '../../lib/visual-notes/seo';
 import { getPostsMetaOnly } from '../../lib/posts';
@@ -61,7 +62,9 @@ export default function VisualNoteDetail({ note, source }: Props) {
                             ))}
                         </h1>
                         <p className="mt-5 text-base leading-8 text-gray-600 break-keep">{note.subtitle}</p>
-                        <Link href={`/post/${note.sourceSlug}/`} className="mt-5 inline-block text-sm font-semibold text-emerald-800 underline underline-offset-4 sm:mt-7">원문 읽기 ↗</Link>
+                        <CatSays className="mt-5 sm:mt-7">
+                            <Link href={`/post/${note.sourceSlug}/`} className="font-semibold text-emerald-800 underline underline-offset-4">원문 읽기 ↗</Link>
+                        </CatSays>
                     </div>
                     <div className="mx-auto mt-10 w-full max-w-137.5 lg:mt-0">
                         <VisualNotePlayer note={note} />

@@ -12,7 +12,8 @@ import Cite from '../../components/Cite';
 import { useTocObserver } from '../../lib/useTocObserver';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Calendar, ChevronRight, Clock, List, ListTree, RefreshCw } from 'lucide-react';
+import { Calendar, ChevronRight, Clock, Home, List, ListTree, RefreshCw } from 'lucide-react';
+import CatNav from '../../components/CatNav';
 import { Tabs, Tab } from "../../components/Tabs";
 import { Kbd, KeyCombo, TopShortcut } from "../../components/Keyboard";
 import KeyboardVisual from "../../components/KeyboardVisual";
@@ -425,11 +426,17 @@ export default function Post({ postData, relatedPosts, postConcepts }: InferGetS
         </div>
         <Link
             href="/post"
-            className="fixed bottom-6 right-6 z-50 bg-white border border-gray-300 rounded-lg shadow-md p-3 hover:shadow-lg transition"
+            className="fixed bottom-6 right-6 z-50 bg-white border border-gray-300 rounded-lg shadow-md p-3 hover:shadow-lg transition lg:hidden"
             aria-label="목록으로 가기"
         >
           <List className="w-6 h-6 text-gray-800"/>
         </Link>
+        <CatNav
+            items={[
+              { label: '목록으로', href: '/post', icon: <List className="h-4 w-4" /> },
+              { label: '홈으로', href: '/', icon: <Home className="h-4 w-4" /> },
+            ]}
+        />
       </>
   );
 }
