@@ -295,6 +295,11 @@ pre[class*='language-'] {
   color: #1f2937;
 }
 
+.prose .metrics-table .table-scroll th {
+  /* Markdown 정렬 문법이 th 에 넣는 인라인 스타일보다 이 표의 머리글 정렬을 우선한다. */
+  text-align: center !important;
+}
+
 .prose .table-scroll th,
 .prose .table-scroll td {
   padding: 0.6rem 0.9rem;
