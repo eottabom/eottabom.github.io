@@ -2,7 +2,7 @@
 title: "Class Data Sharing 으로 Spring Boot 시작 시간 줄이기 - 기본 CDS 와 AppCDS 비교"
 date: "2026-12-05"
 tags: ["Java", "JVM", "Spring"]
-summary: "JDK 기본 CDS 는 이미 켜져 있다. Spring Boot 앱 클래스까지 아카이브에 담으면 시작 시간과 첫 요청이 얼마나 달라지는지 비교해 보았다."
+summary: "JDK CDS is enabled by default. We compare it with AppCDS to see how sharing Spring Boot and application class data affects startup and the first HTTP request."
 description: "기본으로 켜진 JDK CDS 와 앱 클래스까지 담은 AppCDS 를 비교하고, Spring Boot 의 Ready 시간과 첫 요청 시간을 반복 측정한다."
 ---
 
