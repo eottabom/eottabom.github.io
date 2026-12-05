@@ -6,9 +6,19 @@
     <atom:link href="https://eottabom.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Java, Spring, gRPC, Kubernetes, Clean Code 등 백엔드 개발 경험과 기술을 공유하는 개발자 블로그</description>
     <language>ko</language>
-    <lastBuildDate>Mon, 30 Nov 2026 09:44:36 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 01:05:37 GMT</lastBuildDate>
     <managingEditor>eottabom@github.io (Eottabom)</managingEditor>
     
+    <item>
+      <title>Class Data Sharing 으로 Spring Boot 시작 시간 줄이기 - 기본 CDS 와 AppCDS 비교</title>
+      <link>https://eottabom.github.io/post/jvm-cds/</link>
+      <guid isPermaLink="true">https://eottabom.github.io/post/jvm-cds/</guid>
+      <description>기본으로 켜진 JDK CDS 와 앱 클래스까지 담은 AppCDS 를 비교하고, Spring Boot 의 Ready 시간과 첫 요청 시간을 반복 측정한다.</description>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>Java</category>
+      <category>JVM</category>
+      <category>Spring</category>
+    </item>
     <item>
       <title>Spring Boot 는 Ready 여도 첫 요청이 느릴 수 있다 - Warm-up 으로 지연 최소화하기</title>
       <link>https://eottabom.github.io/post/spring-boot-warmup/</link>
@@ -184,14 +194,6 @@
       <pubDate>Sat, 28 Mar 2026 00:00:00 GMT</pubDate>
       <category>Etc</category>
       <category>AI</category>
-    </item>
-    <item>
-      <title>Git 정리 - 기본 개념부터 Merge, Rebase, Cherry-pick, 충돌 해결까지</title>
-      <link>https://eottabom.github.io/post/git-complete-guide/</link>
-      <guid isPermaLink="true">https://eottabom.github.io/post/git-complete-guide/</guid>
-      <description>Git의 3가지 공간과 Fast-Forward, 3-Way Merge, Cherry-pick, Rebase, 충돌 해결 흐름을 한 번에 정리한다.</description>
-      <pubDate>Fri, 27 Mar 2026 00:00:00 GMT</pubDate>
-      <category>Study</category>
     </item>
   </channel>
 </rss>
