@@ -159,5 +159,10 @@
     ],
     "url-query-string-invalid-character": [
         "url-allowed-characters"
+    ],
+    "jvm-cds": [
+        "loading",
+        "application-ready",
+        "first-request-latency"
     ]
 }
