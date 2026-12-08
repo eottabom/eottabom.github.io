@@ -338,6 +338,60 @@ pre[class*='language-'] {
     max-width: 16rem;
     word-break: keep-all;
   }
+
+  /* AOT 비교값은 좁은 화면에서 측정 항목별로 묶어 세 조건을 모두 보여 준다. */
+  .prose .jvm-aot-metrics .table-scroll table,
+  .prose .jvm-aot-metrics .table-scroll tbody,
+  .prose .jvm-aot-metrics .table-scroll tr {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .prose .jvm-aot-metrics .table-scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .prose .jvm-aot-metrics .table-scroll tbody tr + tr {
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .prose .jvm-aot-metrics .table-scroll td {
+    display: flex;
+    max-width: none;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.7rem;
+    text-align: right;
+  }
+
+  .prose .jvm-aot-metrics .table-scroll td:first-child {
+    display: block;
+    font-weight: 600;
+    background-color: #f5f5f4;
+    text-align: left;
+  }
+
+  .prose .jvm-aot-metrics .table-scroll td + td {
+    border-left: 0;
+  }
+
+  .prose .jvm-aot-metrics .table-scroll td:nth-child(2)::before {
+    content: 'JDK 기본 CDS';
+  }
+
+  .prose .jvm-aot-metrics .table-scroll td:nth-child(3)::before {
+    content: 'AppCDS';
+  }
+
+  .prose .jvm-aot-metrics .table-scroll td:nth-child(4)::before {
+    content: 'JVM AOT 캐시';
+  }
 }
 
 /* 본문 인라인 코드는 typography 처럼 600 굵기와 prose 코드 색을 쓴다. v3 에서는 typography 규칙이 위 code 규칙을 우선순위로 이겼다.
@@ -345,6 +399,26 @@ pre[class*='language-'] {
 .prose :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
   font-weight: 600;
   color: var(--tw-prose-code);
+}
+
+/* 본문 링크는 일반 밑줄(<u>)과 구분되도록 파란 톤과 넉넉한 밑줄 간격을 둔다.
+   not-prose(인용 출처 등), 중첩 prose(InfoPanel), 제목 앵커는 기존 색을 유지한다. */
+.prose :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *, .prose .prose *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *)) {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-decoration-color: rgba(29, 78, 216, 0.35);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.prose :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *, .prose .prose *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *)):hover {
+  color: #1e40af;
+  text-decoration-color: currentColor;
+}
+
+.prose :where(a code):not(:where([class~='not-prose'], [class~='not-prose'] *, .prose .prose *)) {
+  color: inherit;
 }
 }
 

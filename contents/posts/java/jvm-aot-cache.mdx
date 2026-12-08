@@ -1,0 +1,330 @@
+---
+title: "JVM AOT 캐시를 이용해서 시작 시간을 줄여보는 방법"
+date: "2026-12-08"
+tags: ["Java", "JVM", "Spring"]
+summary: "Create a JVM AOT cache for a Spring Boot app, reuse it on subsequent starts, and compare startup time and memory against CDS and AppCDS."
+description: "JVM AOT 캐시의 생성과 사용 방법을 Spring Boot 앱으로 살펴보고, 기본 CDS 및 AppCDS 와 시작 시간과 메모리를 비교한다."
+---
+
+:::info
+Spring Boot 앱을 새로 띄울 때 Ready 까지 걸리는 시간을 줄이고 싶다면, JVM 이 시작하면서 준비하는 작업을 살펴볼 만하다. <br />
+JVM AOT 캐시를 이용해 시작에 필요한 데이터를 미리 저장해 두고, 이후 앱을 띄울 때 재사용할 수 있다. <br />
+캐시를 만들고 적용하는 방법을 살펴보고, 앱이 시작하는 시간이 얼마나 줄었는지 확인해보자.
+:::
+
+---
+
+## 들어가기 앞서
+
+**JVM AOT 캐시**는 앱을 한 번 실행하며 JVM 이 준비한 데이터를 파일에 저장해 두고, 이후 앱을 다시 띄울 때 재사용하는 기능이다. <u><GreenText>JDK 24</GreenText> 부터는 로딩과 링킹을 마친 클래스를, <GreenText>JDK 25</GreenText> 부터는 메서드 실행 프로파일까지</u> 담는다.
+
+이 프로파일을 재사용하면 실행 초반에 JIT 가 컴파일을 더 일찍 시작할 수 있다. [JEP 515](https://openjdk.org/jeps/515) 의 내용처럼 <u>**캐시에 저장하는 것은 프로파일이며, 컴파일된 기계어 자체는 아니다.**</u>
+
+캐시에 담을 정보를 모으려고 앱을 먼저 실행하는 단계를 **훈련 실행(training run)** 이라고 부른다.
+
+[Inside Java - AOT Cache Optimizations](https://inside.java/2026/01/09/run-aot-cache/)에 나온 흐름 그림을 Spring Boot 예시에 맞게 다시 그려보면 아래와 같다.
+
+<figure>
+    <picture>
+        <source media="(max-width: 640px)" srcSet="/img/post/java/jvm-aot-cache/aot-cache-flow-mobile.svg" />
+        <img src="/img/post/java/jvm-aot-cache/aot-cache-flow.svg" alt="Spring Boot 앱을 한 번 실행해 시작 중 사용한 것을 기록한다. JVM 이 application.aot 파일을 만들고, 이후 같은 앱을 실행할 때마다 그 파일을 읽는다. 이 예시는 첫 HTTP 요청 전까지만 기록했다" className="mx-auto w-full" style={{ maxWidth: '1100px' }} />
+    </picture>
+</figure>
+
+### AOT 캐시가 미리 처리하는 일
+
+훈련 실행에서 JVM 은 실제로 쓰인 클래스를 준비하고, 앱이 종료되면 그 결과를 캐시 파일로 만들어 앱을 새로 띄울 때 다시 읽는다.
+
+AppCDS 가 클래스 파일을 읽고 파싱한 정보를 재사용하는 데 비해, JVM AOT 캐시는 [JEP 483](https://openjdk.org/jeps/483)에서 다룬 로딩과 링킹까지 끝낸 상태를 저장해 시작할 때 처리할 일을 더 줄일 수 있다. 클래스를 로딩하고 링킹하는 흐름은 [JVM 클래스 로딩과 초기화](/post/jvm-class-loading/)에서 더 살펴볼 수 있다.
+
+JDK 24 에서는 훈련 실행과 캐시 생성을 두 명령으로 나눠야 하지만, JDK 25 에 [JEP 514](https://openjdk.org/jeps/514)로 추가된 `AOTCacheOutput` 옵션을 쓰면 한 명령으로 진행할 수 있다. Spring Boot 의 AOT 캐시 지원도 JDK 25 이상을 대상으로 한다.
+
+:::danger
+<b>Spring AOT 와 JVM AOT 캐시는 다른 기능이다</b><br />
+Spring AOT 는 빌드할 때 빈 구성 코드를 만들고, JVM AOT 캐시는 훈련 실행에서 준비한 데이터를 실제 실행할 때 재사용한다. 여기서는 JVM AOT 캐시만 사용했다.
+:::
+
+:::cite
+If you are using Java 25 or above, we recommend using an AOT cache instead of CDS.
+
+Java 25 이상을 사용한다면 CDS 대신 AOT 캐시를 쓰는 편을 권장한다.
+
+[Spring Boot 4.1 - Dockerfiles, AOT cache](https://docs.spring.io/spring-boot/4.1/reference/packaging/container-images/dockerfiles.html#packaging.container-images.dockerfiles.aot-cache)
+:::
+
+Spring Boot 는 CDS 와 AOT 캐시를 모두 지원한다. 어느 쪽이 더 빠르고 메모리를 덜 쓰는지는 앱에서 비교해 봐야 한다.
+
+---
+
+## Spring Boot 에 캐시 적용하기
+
+**JAR 추출 → 훈련 실행으로 캐시 생성 → 캐시를 읽어 앱 실행** 순서로 진행했다.
+
+먼저 Spring Boot 실행 JAR 을 추출하면 내부 라이브러리가 별도 파일로 나뉘어, AOT 캐시를 만들고 사용할 수 있는 형태가 된다.
+
+:::cite
+You have to use the cache file with the extracted form of the application, otherwise it has no effect.
+
+애플리케이션을 추출한 형태에서 캐시 파일을 사용해야 한다. 그렇지 않으면 효과가 없다.
+
+[Spring Boot 4.1 - AOT Cache](https://docs.spring.io/spring-boot/4.1/reference/packaging/aot-cache.html)
+:::
+
+아래 명령으로 JAR 을 추출한 뒤, 추출한 앱을 한 번 실행해 캐시를 만든다.
+
+```bash
+java -Djarmode=tools -jar app-0.0.1-SNAPSHOT.jar extract --destination application
+cd application
+
+java -XX:AOTCacheOutput=application.aot \
+  -Dspring.context.exit=onRefresh \
+  -jar app-0.0.1-SNAPSHOT.jar
+```
+
+`spring.context.exit=onRefresh` 를 붙이면 Spring 컨텍스트의 빈 생성이 끝난 시점에 앱이 종료된다. 아직 Ready 상태에 이르거나 HTTP 요청을 받기 전이며, JVM 은 그때까지 사용한 데이터 중 저장할 수 있는 것을 `application.aot` 에 담는다.
+
+:::cite
+The Spring Framework provides a mode of operation where the process can exit automatically once the ApplicationContext has refreshed.
+
+Spring Framework 는 ApplicationContext 가 리프레시되면 프로세스를 자동으로 종료할 수 있는 실행 방식을 제공한다.
+
+[Spring Framework 7.0 - JVM AOT 캐시](https://docs.spring.io/spring-framework/reference/7.0/integration/aot-cache.html)
+:::
+
+컨텍스트 리프레시가 `ContextRefreshedEvent` 발행까지 끝났다는 뜻은 아니다. `onRefresh` 에서는 지연 초기화되지 않은 싱글턴 빈과 초기화 콜백까지 실행되지만, Lifecycle 빈은 아직 시작되지 않고 이벤트도 발행되지 않는다. Spring Boot 는 이후 Lifecycle 시작 단계에서 내장 웹 서버를 요청 가능한 상태로 시작하므로, `onRefresh` 에서 종료하면 HTTP 요청이나 Ready 이후의 작업은 훈련 실행에 들어가지 않는다.
+
+이제 실제 앱을 띄울 때는 추출한 디렉터리에서 캐시 파일을 지정한다.
+
+```bash
+java -Xlog:aot=info \
+  -XX:AOTCache=application.aot \
+  -jar app-0.0.1-SNAPSHOT.jar
+```
+
+`-XX:AOTCache` 로 캐시 파일을 지정하고 `-Xlog:aot=info` 로 사용 여부를 확인했다. 실제 실행 로그에서 캐시를 열고 사용하는 부분만 추렸다.
+
+```text
+[0.007s][info][aot] Opened AOT cache application.aot.
+...
+[0.029s][info][aot] Using AOT-linked classes: true (static archive: has aot-linked classes)
+```
+
+`Opened AOT cache` 만으로는 사용 여부를 판단하기 어렵다. 파일을 연 뒤 매핑에 실패할 수도 있으므로, 뒤에 `Unable to map shared spaces` 같은 오류가 없고 `Using AOT-linked classes: true` 가 나오는지 함께 확인한다.
+
+---
+
+## 시작 시간 비교
+
+비교 대상은 JDK 기본 CDS, AppCDS, JVM AOT 캐시 세 가지다. 기본 CDS 는 JDK 클래스 데이터를 재사용하고 AppCDS 는 앱과 라이브러리 클래스용 아카이브를 더하는데, 비교할 AppCDS 아카이브도 같은 앱을 `onRefresh` 까지 훈련 실행해 만들었다.
+
+:::note
+<b>측정 조건</b>
+
+* 환경: macOS ARM64, Temurin JDK 25.0.4.1
+* 앱: Spring Boot 4.1.2 의 같은 추출본
+* 집계: 첫 1회 제외 후 조건별 10회 교차 실행, 중앙값
+* 편차: 측정 중 CPU 부하를 고정하지 않았다
+:::
+
+Ready 는 JVM 시작부터 `ApplicationReadyEvent` 까지의 시간이고, 첫 요청(`/hello`)은 Ready 뒤 서블릿 필터에서 잰 서버 처리 시간이다. [CDS 글](/post/jvm-cds/)과는 별도로 빌드하고 측정했으므로 두 글의 절대 시간은 직접 비교하지 않는다.
+
+측정할 때 기본 CDS 는 `-Xshare:auto`, AppCDS 는 `-Xshare:on` 과 `application.jsa`, JVM AOT 캐시는 `-XX:AOTCache=application.aot` 로 실행했고, 캐시 적용 여부는 별도로 `-Xlog:aot=info` 를 붙여 확인해 보았다.
+
+<div className="metrics-table jvm-aot-metrics">
+
+| 측정 | JDK 기본 CDS | AppCDS | JVM AOT 캐시 |
+| --- | ---: | ---: | ---: |
+| Ready 중앙값 | **2,370ms** | **1,661ms** | **1,090.5ms** |
+| Ready 범위 | 2,032~3,368ms | 1,430~2,231ms | 897~1,213ms |
+| 첫 요청 (`/hello`) | 5.28ms | 5.67ms | 5.84ms |
+
+</div>
+
+JVM AOT 캐시의 Ready 중앙값은 AppCDS 보다 <GreenText>570.5ms(약 34.3%)</GreenText> 짧았고, JDK 기본 CDS 보다는 <GreenText>1,279.5ms(약 54.0%)</GreenText> 짧았다. 10회 측정에서도 AOT 캐시의 Ready 범위는 AppCDS 와 겹치지 않았으며, JDK 기본 CDS 는 2,032~3,368ms 로 실행마다 편차가 컸다.
+
+첫 요청 시간은 기본 CDS 5.28ms, AppCDS 5.67ms, JVM AOT 캐시 5.84ms 로 세 방식 모두 <BlueText>5ms 대로 비슷했다</BlueText>. 이번 훈련 실행이 `onRefresh` 에서 끝났으므로 첫 요청에서 처음 로딩되는 클래스는 캐시에 담기지 않았고, 캐시가 요청 처리 자체를 대신하지도 않는다.
+
+이번에는 Ready 와 첫 요청 시간을 비교했지만, 클래스 준비와 JIT 컴파일 시간을 나눠 재지는 않아 Ready 감소분 중 각각의 기여도는 구분하기 어렵다. **시작 시간이 중요한 서비스라면 개선 여지가 있는지 적용 전후를 비교해 볼 만하지만, 얼마나 줄어들지는 앱과 실행 환경에 따라 달라진다.**
+
+캐시 파일 크기도 살펴보면 AOT 캐시는 <RedText>66.2 MiB</RedText> 로 AppCDS 의 44.3 MiB 보다 커서, 이미지에 담는 파일만큼 저장 공간이 더 필요하다.
+
+---
+
+## Ready 직후 메모리 비교
+
+:::cite
+AOT cache is a JVM feature that can help reduce the startup time and memory footprint of Java applications.
+
+AOT 캐시는 Java 애플리케이션의 시작 시간과 메모리 사용량을 줄이는 데 도움이 될 수 있는 JVM 기능이다.
+
+[Spring Boot 4.1 - AOT Cache](https://docs.spring.io/spring-boot/4.1/reference/packaging/aot-cache.html)
+:::
+
+실제로 Ready 직후 메모리가 줄어드는지 확인하려고, 시작 시간과는 별도로 Docker 컨테이너에서 세 방식을 비교했다.
+
+:::note
+<b>측정 조건</b>
+
+* 환경: 1 GiB 제한 Docker 컨테이너 (Linux ARM64, Temurin JDK 25.0.4)
+* 힙: 세 방식 모두 시작 힙과 최대 힙을 제한의 70%로 설정
+* 집계: 첫 1회 제외 후 조건별 10회 교차 실행, 중앙값
+* 참고: 1 GiB 와 70%는 비교용 테스트 조건이며, 운영 권장값이 아니다
+:::
+
+Ready 로그가 나온 0.5초 뒤, 프로세스가 물리 메모리에 올린 양(`VmRSS`)과 컨테이너에 잡힌 전체 메모리(`memory.current`)를 각각 확인했다.
+
+| 실행 방식 | 프로세스 메모리 중앙값 | 컨테이너 전체 메모리 중앙값 |
+| --- | ---: | ---: |
+| JDK 기본 CDS | 289.6 MiB | 293.5 MiB |
+| AppCDS | 336.0 MiB | 362.0 MiB |
+| JVM AOT 캐시 | 285.1 MiB | 327.3 MiB |
+
+기대와 달리 이 앱의 Ready 직후 시점에서는 기본 CDS 보다 뚜렷한 메모리 절감이 바로 보이지 않았다. 프로세스 메모리 중앙값은 AOT 캐시가 285.1 MiB, 기본 CDS 가 289.6 MiB 로 <BlueText>비슷했고</BlueText> 10회 측정 범위도 겹쳤다. 반면 컨테이너 전체 메모리 중앙값은 AOT 캐시가 기본 CDS 보다 <RedText>33.8 MiB 컸는데</RedText>, 컨테이너 전체에는 프로세스가 쓰는 메모리뿐 아니라 파일 캐시 등도 함께 잡힌다.
+
+이 차이가 어디서 나왔는지 확인하려고 같은 1 GiB 컨테이너에서 cgroup v2 의 `memory.stat` 과 JVM NMT(`-XX:NativeMemoryTracking=summary`)를 나눠 보았다.
+
+<div className="metrics-table jvm-aot-metrics">
+
+| 세부 항목 | JDK 기본 CDS | AppCDS | JVM AOT 캐시 |
+| --- | ---: | ---: | ---: |
+| 프로세스 할당 메모리 (`anon`, 10회 중앙값) | 271.1 MiB | 295.1 MiB | **233.1 MiB** |
+| 파일 캐시 (`file`, 첫 실행 1회) | 23.2 MiB | 51.0 MiB | **64.5 MiB** |
+| NMT 동적 `Class` (1회) | 40.0 MiB | 7.4 MiB | **5.3 MiB** |
+
+</div>
+
+프로세스 할당 메모리(`anon`)는 AOT 캐시가 기본 CDS 보다 <GreenText>38.0 MiB(약 14.0%) 적었고</GreenText>, 10회 범위(228.5~245.7 MiB vs 264.4~285.6 MiB)도 겹치지 않았다. NMT 의 동적 `Class` 영역(Metadata 와 Class space 합계) 역시 기본 CDS 40.0 MiB 에서 <GreenText>5.3 MiB</GreenText> 로 크게 줄었다. 반면 캐시 파일을 처음 읽을 때 확인한 `file` 은 기본 CDS 23.2 MiB 에서 AOT 캐시 <RedText>64.5 MiB</RedText> 로 41.3 MiB 커졌다. 같은 이미지 레이어에서 컨테이너를 반복 실행하면 파일 페이지가 호스트 페이지 캐시에 남아 이후 실행의 cgroup `file` 에 다시 잡히지 않으므로, `file` 은 첫 실행 1회 값으로 확인했다. AppCDS 의 `anon` 과 컨테이너 전체 메모리가 가장 크게 나온 원인은 따로 분석하지 않았다.
+
+<u>**결론적으로 AOT 캐시는 JVM 의 프로세스 할당 메모리(`anon`)와 동적 Metaspace 사용량을 실제로 줄였다.**</u> 대신 캐시 파일 자체가 크기 때문에 단일 컨테이너의 전체 메모리는 파일 캐시 반영 여부에 따라 더 크게 잡힐 수 있다.
+
+:::tip
+<b>컨테이너 메모리 제한을 조정할 때는</b><br />
+단일 컨테이너의 Ready 직후만 잰 값이라 요청 이후 추이나 여러 JVM 이 캐시를 공유하는 효과는 빠져 있다.<br />
+컨테이너 메모리가 바로 줄지는 않으므로, 메모리 제한은 서비스에서 직접 측정해 조정하는 편이 좋다.
+:::
+
+---
+
+## 캐시에 담을 범위
+
+훈련 실행은 앱을 어느 시점에 정상 종료하느냐에 따라 캐시에 담기는 정보가 달라진다. JVM 은 실제로 실행된 데이터만 바탕으로 캐시를 만들며, 실행하지 않은 요청을 미리 처리하지는 않는다.
+
+| 종료 시점 | 실행 방법 | 특징 |
+| --- | --- | --- |
+| **Spring 빈 생성까지** | `onRefresh` 옵션으로 종료 | 서버를 띄워 둘 필요가 없어 이미지 빌드에 넣기 쉽다 |
+| **Ready 까지** | 앱을 띄우고 Ready 후 정상 종료 | `onRefresh` 이후의 시작 절차까지 담긴다 |
+| **첫 요청 이후까지** | 주요 요청을 보낸 뒤 정상 종료 | 요청 경로에서 실행된 클래스와 메서드 프로파일까지 함께 담긴다 |
+
+아래로 갈수록 캐시에 담기는 범위는 넓어지지만, 훈련 실행을 준비하는 일도 늘어난다. 또한, 요청을 보냈다고 그 요청 시간이 반드시 줄어드는 것은 아니므로, 범위를 넓혔다면 그 경로의 시간을 다시 비교해 보는 편이 좋다.
+
+서버 앱은 네트워크나 DB 같은 외부 자원에 접근하고 상태를 바꾸므로, 운영 실행을 그대로 훈련에 쓰기 어렵다.
+
+:::cite
+For such cases, it is better to make a synthetic training run that closely resembles actual production runs.
+
+그런 경우에는 실제 운영 실행과 비슷한 모의 훈련 실행을 만드는 편이 낫다.
+
+[Inside Java - AOT Cache Optimizations](https://inside.java/2026/01/09/run-aot-cache/)
+:::
+
+운영에서 쓰는 클래스를 훈련 실행에서도 로딩하도록 작업을 구성한다. Spring Framework 역시 JDK 25 의 메서드 실행 프로파일을 활용하려면 `onRefresh` 에서 끝내는 대신 운영과 비슷한 작업을 일부 실행하도록 권장한다.
+
+Ready 이후까지 기록할 때는 필요한 작업을 실행한 뒤 Ctrl+C 나 SIGTERM 으로 앱을 정상 종료한다. `AOTCacheOutput` 은 앱이 종료된 뒤 캐시 생성 단계를 진행하므로, `kill -9` 처럼 SIGKILL 로 즉시 끊으면 캐시가 만들어지지 않는다.
+
+---
+
+## 이미지로 빌드하기
+
+### 1) Dockerfile 로 만들기
+
+아래 Dockerfile 은 이미지 빌드 중 훈련 실행을 끝내기 쉽도록 `onRefresh` 를 사용했다. 명령은 `spring-boot-startup/app` 디렉터리에서 실행한다.
+
+:::tip
+<a href="https://github.com/eottabom/let-me-code/blob/main/spring-boot-startup/Dockerfile.aot-cache" target="_blank" rel="noopener noreferrer">Dockerfile 예시 보러가기 (클릭)</a>
+:::
+
+```bash
+../../gradlew bootJar
+docker build -f ../Dockerfile.aot-cache \
+  -t spring-boot-startup-aot-cache:local build/libs
+```
+
+Dockerfile 의 `RUN` 단계에서 JAR 을 추출해 `application.aot` 를 만들고 앱과 함께 이미지에 담는다. 컨테이너가 시작할 때는 `ENTRYPOINT` 의 `-XX:AOTCache=application.aot` 옵션으로 캐시를 읽는다.
+
+### 2) Buildpacks 로 만들기
+
+Buildpacks 를 쓴다면 같은 디렉터리에서 Spring Boot Gradle 플러그인의 `bootBuildImage` 에 AOT 캐시 옵션과 JDK 25 를 전달한다.
+
+:::tip
+<a href="https://github.com/eottabom/let-me-code/blob/main/spring-boot-startup/README.md" target="_blank" rel="noopener noreferrer">Buildpacks 실행 예시 보러가기 (클릭)</a>
+:::
+
+```bash
+../../gradlew bootBuildImage \
+  --imageName=spring-boot-startup-aot-cache:buildpack \
+  --environment BP_JVM_VERSION=25 \
+  --environment BP_JVM_AOTCACHE_ENABLED=true
+```
+
+이 방식은 Buildpacks 가 이미지 빌드 중 훈련 실행과 캐시 생성을 맡고, 실행할 때 캐시를 읽도록 설정한다.
+
+두 예시 모두 `onRefresh` 에서 훈련 실행을 끝내며, 두 이미지에서 캐시 생성까지 확인했고 Buildpacks 이미지에서는 실행 옵션과 `/hello` 응답도 확인했다.
+
+---
+
+## 배포 후 관리
+
+캐시는 훈련 실행 때의 앱과 실행 환경에 맞춰 만들어지기 때문에, 배포와 운영 과정에서는 아래 사항을 함께 확인하는 편이 좋다.
+
+### 1) 캐시를 다시 만드는 시점
+
+앱 코드나 라이브러리가 바뀌면 새 이미지를 빌드할 때 캐시도 함께 다시 만든다. JAR 의 수정 시각만 달라져도 캐시를 쓰지 못할 수 있고, JDK 릴리스, 운영체제, CPU 아키텍처가 바뀔 때도 마찬가지다.
+
+### 2) 캐시를 읽지 못했을 때
+
+기본 `auto` 모드에서는 캐시가 맞지 않아도 앱이 캐시 없이 그대로 뜬다. 겉으로는 정상이므로, 앞에서 본 것처럼 로그에 `Using AOT-linked classes: true` 가 나오고 매핑 오류가 없는지 확인한다.
+
+### 3) 배포 전 점검
+
+`-XX:AOTMode=on` 으로 한 번 실행해 보면, 캐시가 맞지 않을 때 앱이 바로 멈춰서 문제를 알 수 있다. 운영에서 쓰면 캐시 문제로 앱이 뜨지 않을 수 있으니 점검용으로만 쓴다.
+
+### 4) 훈련 실행 중 외부 서비스 연결
+
+훈련 실행 중 DB 나 Redis 에 연결하는 앱은 이미지 빌드에서도 연결을 시도할 수 있다. 외부 연결을 끄는 앱 설정은 Dockerfile 의 `RUN` 명령이나 Buildpacks 의 [`TRAINING_RUN_JAVA_TOOL_OPTIONS`](https://github.com/paketo-buildpacks/spring-boot#configuration) 로 전달할 수 있다.
+
+:::cite
+When performing the training run, it may be needed to customize the Spring Boot application configuration to prevent connections to remote services that may happen before the Spring lifecycle is started.
+
+훈련 실행을 수행할 때는 Spring 라이프사이클이 시작되기 전에 일어날 수 있는 원격 서비스 연결을 막기 위해 Spring Boot 애플리케이션 설정을 조정해야 할 수 있다.
+
+[Spring Boot 4.1 - AOT Cache 사용법](https://docs.spring.io/spring-boot/4.1/how-to/aot-cache.html#howto.aot-cache.training-run-configuration)
+:::
+
+---
+
+## 정리
+
+:::success
+<b>요약</b>
+✔ JVM AOT 캐시는 훈련 실행에서 준비한 클래스와 데이터를 재사용해 시작 시간을 줄일 수 있다<br />
+✔ 첫 요청까지 개선하고 싶다면 해당 요청을 실행하며 캐시를 만든 뒤, 그 경로의 시간을 다시 비교해야 한다<br />
+✔ Dockerfile 이나 Buildpacks 로 앱과 캐시를 함께 빌드하고, 앱이나 실행 환경이 바뀌면 캐시도 새로 만든다<br />
+✔ 캐시 파일이 이미지 크기에 주는 영향과 실행 중 메모리도 함께 보고 적용 여부를 정하는 편이 좋다
+:::
+
+---
+
+## 📚 Reference
+
+* [Java SE 25 - Ahead-of-Time Cache](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#ahead-of-time-cache)
+* [JEP 483 - Ahead-of-Time Class Loading and Linking](https://openjdk.org/jeps/483)
+* [JEP 514 - Ahead-of-Time Command-Line Ergonomics](https://openjdk.org/jeps/514)
+* [JEP 515 - Ahead-of-Time Method Profiling](https://openjdk.org/jeps/515)
+* [Spring Boot 4.1 - AOT Cache](https://docs.spring.io/spring-boot/4.1/reference/packaging/aot-cache.html)
+* [Spring Boot 4.1 - Dockerfiles, AOT cache](https://docs.spring.io/spring-boot/4.1/reference/packaging/container-images/dockerfiles.html#packaging.container-images.dockerfiles.aot-cache)
+* [Spring Boot 4.1 - AOT Cache 사용법](https://docs.spring.io/spring-boot/4.1/how-to/aot-cache.html)
+* [Spring Framework 7.0 - JVM AOT 캐시](https://docs.spring.io/spring-framework/reference/7.0/integration/aot-cache.html)
+* [Spring Boot 4.1.2 - WebServerStartStopLifecycle](https://github.com/spring-projects/spring-boot/blob/v4.1.2/module/spring-boot-web-server/src/main/java/org/springframework/boot/web/server/servlet/context/WebServerStartStopLifecycle.java#L31-L33)
+* [Inside Java - AOT Cache Optimizations](https://inside.java/2026/01/09/run-aot-cache/)
+* [Paketo Spring Boot Buildpack - Configuration](https://github.com/paketo-buildpacks/spring-boot#configuration)
+* [Linux Kernel - Control Group v2 Memory](https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html#memory)

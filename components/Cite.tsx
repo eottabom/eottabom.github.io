@@ -5,21 +5,25 @@ interface CiteProps {
   'data-src'?: string;
 }
 
-// 링크 하나만 들어 있는 문단인지 확인한다. a 는 MDX 컴포넌트로 바뀌어 있어서 태그 이름 대신 href 로 본다.
-const isLinkOnly = (node: ReactNode): boolean => {
+// 링크와 쉼표만 들어 있는 출처 문단인지 확인한다. a 는 MDX 컴포넌트로 바뀌어 있어서 href 로 본다.
+const isSourceOnly = (node: ReactNode): boolean => {
   if (!isValidElement(node)) return false;
   const inner = Children.toArray((node as ReactElement<{ children?: ReactNode }>).props.children).filter(
     (child) => !(typeof child === 'string' && child.trim() === ''),
   );
-  return inner.length === 1 && isValidElement(inner[0]) && Boolean((inner[0] as ReactElement<{ href?: string }>).props.href);
+  const isLink = (child: ReactNode): boolean =>
+    isValidElement(child) && Boolean((child as ReactElement<{ href?: string }>).props.href);
+  return inner.some(isLink) && inner.every((child) =>
+    isLink(child) || (typeof child === 'string' && /^[\s,]+$/.test(child)),
+  );
 };
 
-// :::cite 디렉티브. 원문, 번역 같은 문단을 큰 따옴표로 감싸 보여주고, 마지막 문단이 링크 하나뿐이면 출처로 오른쪽 아래에 붙인다.
+// :::cite 디렉티브. 원문, 번역 같은 문단을 큰 따옴표로 감싸 보여주고, 마지막 문단의 출처 링크를 오른쪽 아래에 붙인다.
 // 마크다운 > 인용(prose 스타일)과 구분되도록 not-prose 로 따로 그린다.
 export default function Cite({ children, 'data-src': dataSrc }: CiteProps) {
   const blocks = Children.toArray(children).filter(isValidElement);
   const last = blocks[blocks.length - 1];
-  const hasSource = blocks.length > 1 && isLinkOnly(last);
+  const hasSource = blocks.length > 1 && isSourceOnly(last);
   const body = hasSource ? blocks.slice(0, -1) : blocks;
 
   return (
