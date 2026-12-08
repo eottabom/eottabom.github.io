@@ -164,5 +164,12 @@
         "loading",
         "application-ready",
         "first-request-latency"
+    ],
+    "jvm-aot-cache": [
+        "loading",
+        "linking",
+        "jit",
+        "application-ready",
+        "pod-resources"
     ]
 }
