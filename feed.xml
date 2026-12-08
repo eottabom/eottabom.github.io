@@ -6,9 +6,19 @@
     <atom:link href="https://eottabom.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Java, Spring, gRPC, Kubernetes, Clean Code 등 백엔드 개발 경험과 기술을 공유하는 개발자 블로그</description>
     <language>ko</language>
-    <lastBuildDate>Sat, 05 Dec 2026 06:14:21 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 12:25:22 GMT</lastBuildDate>
     <managingEditor>eottabom@github.io (Eottabom)</managingEditor>
     
+    <item>
+      <title>JVM AOT 캐시를 이용해서 시작 시간을 줄여보는 방법</title>
+      <link>https://eottabom.github.io/post/jvm-aot-cache/</link>
+      <guid isPermaLink="true">https://eottabom.github.io/post/jvm-aot-cache/</guid>
+      <description>JVM AOT 캐시의 생성과 사용 방법을 Spring Boot 앱으로 살펴보고, 기본 CDS 및 AppCDS 와 시작 시간과 메모리를 비교한다.</description>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <category>Java</category>
+      <category>JVM</category>
+      <category>Spring</category>
+    </item>
     <item>
       <title>Class Data Sharing 으로 Spring Boot 시작 시간 줄이기 - 기본 CDS 와 AppCDS 비교</title>
       <link>https://eottabom.github.io/post/jvm-cds/</link>
@@ -183,15 +193,6 @@
       <guid isPermaLink="true">https://eottabom.github.io/post/claude-md-complete-guide/</guid>
       <description>CLAUDE.md 의 파일 위치, Rules 분리 방식, 메모리 사용법, 읽는 순서와 작성 팁까지 한 번에 정리한다.</description>
       <pubDate>Sun, 29 Mar 2026 00:00:00 GMT</pubDate>
-      <category>Etc</category>
-      <category>AI</category>
-    </item>
-    <item>
-      <title>Claude Code Cheat Sheet 정리 - 자주 쓰는 단축키, Slash Command, MCP 빠르게 익히기</title>
-      <link>https://eottabom.github.io/post/claude-code-cheat-sheet-guide/</link>
-      <guid isPermaLink="true">https://eottabom.github.io/post/claude-code-cheat-sheet-guide/</guid>
-      <description>Claude Code v2.1.314 기준으로 꼭 먼저 익힐 단축키, Slash Command, MCP, Agent, CLI 사용 흐름을 한국어로 정리한다.</description>
-      <pubDate>Sat, 28 Mar 2026 00:00:00 GMT</pubDate>
       <category>Etc</category>
       <category>AI</category>
     </item>

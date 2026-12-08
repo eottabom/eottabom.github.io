@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" role="img" aria-labelledby="title description">
+  <title id="title">JVM AOT 캐시의 훈련, 생성, 실행 흐름</title>
+  <desc id="description">Spring Boot 앱을 한 번 훈련 실행(training run)해 시작 과정의 데이터를 기록한다. JVM 이 application.aot 캐시를 만든다. 이후 세 번의 독립적인 앱 실행이 같은 캐시를 읽는다.</desc>
+  <defs>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#2f9e44" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#4263eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <rect x="16" y="16" width="1088" height="398" rx="17" fill="#fff" stroke="#e9ecef" stroke-width="2"/>
+  <path d="M365 48V383M745 48V345" fill="none" stroke="#ced4da" stroke-width="2" stroke-dasharray="6 8"/>
+  <g font-family="Nunito, Apple SD Gothic Neo, Noto Sans KR, sans-serif">
+    <text x="52" y="78" font-size="22" font-weight="700" fill="#2b8a3e">1. 훈련 실행<tspan font-size="16">(training run)</tspan></text>
+    <text x="52" y="107" font-size="17" fill="#495057">앱을 한 번 켜서 사용한 데이터 기록</text>
+    <rect x="69" y="164" width="245" height="91" rx="14" fill="#ebfbee" stroke="#40c057" stroke-width="2.2"/>
+    <text x="191" y="202" text-anchor="middle" font-size="22" font-weight="700" fill="#212529">Spring Boot 실행</text>
+    <text x="191" y="232" text-anchor="middle" font-size="17" fill="#495057">컨텍스트 생성 후 종료</text>
+    <text x="401" y="78" font-size="22" font-weight="700" fill="#d9480f">2. 캐시 생성</text>
+    <text x="401" y="107" font-size="17" fill="#495057">기록을 다음 실행에 쓸 파일로 저장</text>
+    <rect x="415" y="154" width="252" height="103" rx="14" fill="#fff9db" stroke="#f08c00" stroke-width="2.4" stroke-dasharray="10 7"/>
+    <text x="541" y="196" text-anchor="middle" font-size="22" font-weight="700" fill="#212529">JVM 이 캐시 생성</text>
+    <text x="541" y="227" text-anchor="middle" font-size="17" fill="#495057">내부에서 별도 단계로 처리</text>
+    <text x="775" y="78" font-size="22" font-weight="700" fill="#364fc7">3. 이후 앱 실행</text>
+    <text x="775" y="107" font-size="17" fill="#495057">여러 실행에서 같은 캐시 사용</text>
+    <path d="M320 209H403" fill="none" stroke="#2f9e44" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    <path d="M547 265C547 315 619 323 675 323" fill="none" stroke="#2f9e44" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    <path d="M705 305L723 323L705 341L687 323Z" fill="#ebfbee" stroke="#2f9e44" stroke-width="2.3"/>
+    <text x="705" y="370" text-anchor="middle" font-size="18" font-weight="700" fill="#2b8a3e">application.aot</text>
+    <path d="M724 323H802V146M802 323V346M802 146H831M802 246H831M802 346H831" fill="none" stroke="#4263eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M846 131L861 146L846 161L831 146ZM846 231L861 246L846 261L831 246ZM846 331L861 346L846 361L831 346Z" fill="#edf2ff" stroke="#4263eb" stroke-width="2"/>
+    <path d="M863 146H880" fill="none" stroke="#4263eb" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+    <path d="M863 246H880" fill="none" stroke="#4263eb" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+    <path d="M863 346H880" fill="none" stroke="#4263eb" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+    <rect x="890" y="113" width="178" height="66" rx="11" fill="#f8f9ff" stroke="#748ffc" stroke-width="2"/>
+    <rect x="890" y="213" width="178" height="66" rx="11" fill="#f8f9ff" stroke="#748ffc" stroke-width="2"/>
+    <rect x="890" y="313" width="178" height="66" rx="11" fill="#f8f9ff" stroke="#748ffc" stroke-width="2"/>
+    <text x="979" y="141" text-anchor="middle" font-size="19" font-weight="700" fill="#212529">앱 실행 1</text>
+    <text x="979" y="164" text-anchor="middle" font-size="16" fill="#495057">캐시 읽기</text>
+    <text x="979" y="241" text-anchor="middle" font-size="19" font-weight="700" fill="#212529">앱 실행 2</text>
+    <text x="979" y="264" text-anchor="middle" font-size="16" fill="#495057">캐시 읽기</text>
+    <text x="979" y="341" text-anchor="middle" font-size="19" font-weight="700" fill="#212529">앱 실행 3</text>
+    <text x="979" y="364" text-anchor="middle" font-size="16" fill="#495057">캐시 읽기</text>
+  </g>
+</svg>

@@ -5,37 +5,37 @@
       <loc>https://eottabom.github.io/</loc>
       <changefreq>daily</changefreq>
       <priority>1.0</priority>
-      <lastmod>2026-12-05</lastmod>
+      <lastmod>2026-12-08</lastmod>
     </url>
     <url>
       <loc>https://eottabom.github.io/post/</loc>
       <changefreq>daily</changefreq>
       <priority>0.9</priority>
-      <lastmod>2026-12-05</lastmod>
+      <lastmod>2026-12-08</lastmod>
     </url>
     <url>
       <loc>https://eottabom.github.io/visual-notes/</loc>
       <changefreq>weekly</changefreq>
       <priority>0.7</priority>
-      <lastmod>2026-12-05</lastmod>
+      <lastmod>2026-12-08</lastmod>
     </url>
     <url>
       <loc>https://eottabom.github.io/knowledge/</loc>
       <changefreq>weekly</changefreq>
       <priority>0.8</priority>
-      <lastmod>2026-12-05</lastmod>
+      <lastmod>2026-12-08</lastmod>
     </url>
     <url>
       <loc>https://eottabom.github.io/book/</loc>
       <changefreq>weekly</changefreq>
       <priority>0.7</priority>
-      <lastmod>2026-12-05</lastmod>
+      <lastmod>2026-12-08</lastmod>
     </url>
     <url>
       <loc>https://eottabom.github.io/side-projects/</loc>
       <changefreq>weekly</changefreq>
       <priority>0.7</priority>
-      <lastmod>2026-12-05</lastmod>
+      <lastmod>2026-12-08</lastmod>
     </url>
     <url>
       <loc>https://eottabom.github.io/about/</loc>
@@ -227,6 +227,12 @@
       <changefreq>weekly</changefreq>
       <priority>0.7</priority>
       <lastmod>2025-10-30</lastmod>
+    </url>
+    <url>
+      <loc>https://eottabom.github.io/post/jvm-aot-cache/</loc>
+      <changefreq>weekly</changefreq>
+      <priority>0.7</priority>
+      <lastmod>2026-12-08</lastmod>
     </url>
     <url>
       <loc>https://eottabom.github.io/post/jvm-cds/</loc>
