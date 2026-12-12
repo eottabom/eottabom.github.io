@@ -1,0 +1,267 @@
+---
+title: "Spring AOT 로 Spring Boot 시작 시간 줄이기 - Ready, 첫 요청, 메모리 비교"
+date: "2026-12-12"
+tags: ["Spring", "JVM"]
+summary: "Run Spring Boot with Spring AOT generated code on the JVM and compare startup time, first API calls, and Ready-time memory."
+description: "Spring Boot 4.1 에서 Spring AOT 로 생성한 코드를 JVM 에서 실행하고, Ready 시간, 각 API 경로의 첫 호출, Ready 직후 메모리를 일반 실행과 비교한다."
+---
+
+:::info
+Spring Boot 앱이 Ready 가 되기까지 오래 걸린다면, 시작할 때 처리하는 일을 줄여 볼 수 있다. <br />
+Spring AOT 는 설정 분석과 빈 구성에 필요한 코드의 일부를 빌드할 때 미리 만들어 둔다. <br />
+같은 앱을 일반 방식과 Spring AOT 방식으로 실행해 Ready 까지 걸린 시간과 그때의 메모리 사용량, 각 API 경로의 첫 호출 시간을 비교해 보자.
+:::
+
+---
+
+## 들어가기 앞서
+
+Spring 앱은 시작하면서 설정 클래스를 읽고 어떤 빈을 등록할지 정한다. **Spring AOT** 를 적용하면 빌드할 때 이 설정을 분석하고, 앱이 시작할 때 쓸 초기화 코드를 만든다.
+
+생성물에는 Java 코드와 프록시 바이트코드, 런타임 힌트가 들어간다. 이 코드로 빈 인스턴스를 만드는 시점은 앱을 실행할 때다.
+
+:::cite
+Contrary to a traditional refresh, this version only creates bean definitions, not bean instances.
+
+일반적인 컨텍스트 리프레시와 달리, 이 방식은 빈 인스턴스가 아닌 빈 정의만 만든다.
+
+[Spring Framework 7.0 - Ahead of Time Optimizations](https://docs.spring.io/spring-framework/reference/7.0/core/aot.html)
+:::
+
+:::danger
+<b>Spring AOT 와 JVM AOT 캐시</b><br />
+Spring AOT 는 Spring 이 빌드 중 빈 구성을 분석해 초기화 코드를 만드는 기능이다. [JVM AOT 캐시](/post/jvm-aot-cache/)는 JVM 이 훈련 실행에서 준비한 데이터를 이후 앱을 띄울 때 재사용하는 기능이다. 여기서는 Spring AOT 만 사용했다.
+:::
+
+<figure>
+    <picture>
+        <source media="(max-width: 640px)" srcSet="/img/post/spring/spring-boot-aot/aot-flow-mobile.svg" />
+        <img src="/img/post/spring/spring-boot-aot/aot-flow.svg" alt="일반 실행에서는 앱을 시작할 때 설정을 분석하고 빈을 구성한다. Spring AOT 실행에서는 빌드 중 설정을 분석해 초기화 코드를 만들고, 앱 시작 중 그 코드로 빈을 구성한다. 두 방식 모두 첫 요청 경로는 Ready 이후에 실행한다" className="mx-auto w-full" style={{ maxWidth: '1040px' }} />
+    </picture>
+</figure>
+
+<BlueText>Ready 와 경로별 첫 호출 시간, Ready 직후 메모리</BlueText>를 따로 확인했다.
+
+---
+
+## JVM 에서 Spring AOT 실행하기
+
+Spring AOT 는 네이티브 이미지뿐 아니라 JVM 에서도 사용할 수 있다. Gradle 프로젝트라면 [Spring Boot AOT 플러그인](https://docs.spring.io/spring-boot/4.1/gradle-plugin/aot.html)을 적용해 생성 코드를 JAR 에 포함하고, 실행할 때 `spring.aot.enabled=true` 를 지정한다.
+
+:::cite
+It’s beneficial for the startup time to run your application using the AOT generated initialization code.
+
+AOT 로 생성된 초기화 코드를 사용해 애플리케이션을 실행하면 시작 시간을 줄이는 데 도움이 된다.
+
+[Spring Boot 4.1 - Ahead-of-Time Processing With the JVM](https://docs.spring.io/spring-boot/4.1/reference/packaging/aot.html)
+:::
+
+Spring Boot 플러그인을 쓰는 프로젝트라면 `build.gradle` 에 한 줄을 추가한다.
+
+```groovy
+apply plugin: 'org.springframework.boot.aot'
+```
+
+`bootJar` 로 빌드한 뒤 생성된 JAR 이름에 맞춰 실행한다.
+
+```bash
+./gradlew bootJar
+java -Dspring.aot.enabled=true -jar build/libs/app-0.0.1-SNAPSHOT.jar
+```
+
+:::tip
+<a href="https://github.com/eottabom/let-me-code/tree/main/spring-boot-startup" target="_blank" rel="noopener noreferrer">예제 코드 보러가기 (클릭)</a>
+:::
+
+빌드한 JAR 안을 확인해 보면 이름에 `__` 가 붙은 생성 클래스가 포함돼 있다.
+
+```bash
+jar tf build/libs/app-0.0.1-SNAPSHOT.jar | grep '__'
+```
+
+```text
+BOOT-INF/classes/com/eottabom/letmecode/example/startup/StartupApplication__ApplicationContextInitializer.class
+BOOT-INF/classes/com/eottabom/letmecode/example/startup/StartupApplication__BeanDefinitions.class
+BOOT-INF/classes/com/eottabom/letmecode/example/startup/SampleController__BeanDefinitions.class
+...
+```
+
+아래는 같은 JAR 을 일반 방식과 Spring AOT 방식으로 한 번씩 실행했을 때의 로그다.
+
+```text
+# 일반 실행
+Starting StartupApplication v0.0.1-SNAPSHOT using Java 25.0.4.1 ...
+Started StartupApplication in 2.759 seconds (process running for 3.238)
+[timeline] +  3294ms main                     ApplicationReadyEvent
+
+# Spring AOT 실행 (-Dspring.aot.enabled=true)
+Starting AOT-processed StartupApplication v0.0.1-SNAPSHOT using Java 25.0.4.1 ...
+Started StartupApplication in 2.009 seconds (process running for 2.392)
+[timeline] +  2442ms main                     ApplicationReadyEvent
+```
+
+같은 JAR 이라도 Spring AOT 를 켠 쪽에는 시작 로그에 **Starting AOT-processed** 가 찍힌다.
+
+빈 등록 여부를 결정하는 `@Profile` 이나 `@ConditionalOnProperty` 같은 조건은 AOT 빌드 시점에 평가된다.
+
+:::cite
+As the BeanFactory is fully prepared at build-time, conditions are also evaluated.
+
+BeanFactory 가 빌드 시점에 모두 준비되므로 조건도 이때 평가된다.
+
+[Spring Boot 4.1 - Ahead-of-Time Processing with Gradle](https://docs.spring.io/spring-boot/4.1/gradle-plugin/aot.html)
+:::
+
+:::warning
+<b>빈 구성에 영향을 주는 설정은 빌드할 때 확인하기</b><br />
+배포 환경에서 @Profile 이나 @ConditionalOnProperty 조건이 달라진다면 해당 환경의 설정으로 다시 빌드해야 한다. 실행할 때 속성값만 바꿔도 빌드에서 제외된 빈이 새로 생기지는 않는다.
+:::
+
+---
+
+## 시작 시간 비교
+
+:::note
+<b>측정 조건</b>
+
+* 환경: macOS ARM64, Temurin JDK 25.0.4.1
+* 앱: Spring Boot 4.1.2 의 같은 JAR 사용, AOT 쪽에만 spring.aot.enabled=true 지정
+* 경로: /hello 는 외부 연결 없음, /users/1 은 MySQL 조회, /external 은 로컬 HTTP 스텁 호출
+* 집계: 경로마다 새 프로세스로 각 방식을 5회씩 번갈아 실행했다. Ready 는 방식별 15회, 경로별 첫 호출은 방식별 5회의 중앙값이다.
+* 요청 순서: Ready 확인 0.5초 뒤 같은 경로를 200회 호출했다.
+* 편차: 측정 중 CPU 부하를 고정하지 않았다
+:::
+
+표의 Started 와 Ready 는 모두 JVM 시작을 기준으로 한다. Started 는 Spring Boot 의 시작 완료 로그에 나온 프로세스 실행 시간이고, Ready 는 ApplicationReadyEvent 가 발생할 때까지 걸린 시간이다.
+
+<div className="metrics-table spring-aot-metrics">
+
+| 측정 | 일반 실행 | Spring AOT |
+| --- | ---: | ---: |
+| Ready 중앙값 | **3,294ms** | **2,745ms** |
+| Ready 범위 | 2,816~8,222ms | 2,344~6,372ms |
+| Started 중앙값 | 3,238ms | 2,675ms |
+
+</div>
+
+Spring AOT 를 켜자 Ready 중앙값이 <GreenText>549ms(약 16.7%)</GreenText> 줄었다. Started 시점에서도 이미 두 방식의 중앙값에 563ms 차이가 있었다. 설정 분석이나 빈 초기화 각각에 걸린 시간은 따로 측정하지 않았다.
+
+개별 실행 시간에는 편차가 있었다. 일반 실행의 Ready 는 2,816~8,222ms, Spring AOT 는 2,344~6,372ms 로 두 범위가 겹쳤다.
+
+### 각 경로의 첫 호출
+
+먼저 /actuator/health/readiness 로 Ready 상태를 확인한 뒤 각 경로를 호출했다. 표는 해당 경로의 첫 요청이 서블릿 필터를 통과하는 데 걸린 시간이다. 필터 실행 전에 끝난 서블릿 초기화는 이 시간에서 빠진다.
+
+<div className="spring-aot-requests">
+
+| 경로 | 일반 실행 | Spring AOT |
+| --- | ---: | ---: |
+| `/hello` | 6.61ms | 5.53ms |
+| `/users/1` | 238.18ms | 261.43ms |
+| `/external` | 58.29ms | 53.48ms |
+
+</div>
+
+`/hello` 와 `/external` 의 중앙값은 Spring AOT 쪽이 조금 짧았고, MySQL 을 처음 조회하는 `/users/1` 은 더 길었다. 세 경로 모두 측정 범위가 겹쳐, 첫 호출이 일관되게 빨라졌다고 보기는 어렵다. 11~200번째 요청에서도 두 방식의 서버 처리 시간 중앙값 차이는 세 경로 모두 0.13ms 이하였다.
+
+첫 DB 조회나 외부 API 호출이 느리다면 해당 경로에서 처음 연결을 맺는 시점도 살펴볼 만하다. 자세한 내용은 [Spring Boot Warm-up 글](/post/spring-boot-warmup/)에서 다뤘다.
+
+---
+
+## Ready 직후 메모리 비교
+
+시작 시간과 별도로, 같은 JAR 을 1 GiB 제한 Docker 컨테이너에서 일반 방식과 Spring AOT 방식으로 실행해 메모리도 확인했다.
+
+:::note
+<b>측정 조건</b>
+
+* 환경: Linux ARM64 컨테이너, Temurin 25.0.4 JRE 이미지, 메모리 제한 1 GiB
+* 힙: 두 방식 모두 시작 힙과 최대 힙을 제한의 70%로 설정
+* 집계: 첫 1회 실행을 제외하고 방식별 10회 교차 실행, 중앙값
+* 시점: Ready 로그 0.5초 뒤, 요청을 보내기 전
+* 참고: 1 GiB 와 70%는 비교용 조건이며 운영 권장값이 아니다
+:::
+
+프로세스 메모리(`VmRSS`)는 앱 프로세스가 물리 메모리에 올린 양이고, 컨테이너 전체 메모리(`memory.current`)에는 파일 캐시 등도 포함된다.
+
+<div className="spring-aot-memory">
+
+| 실행 방식 | 프로세스 메모리 중앙값 | 컨테이너 전체 메모리 중앙값 |
+| --- | ---: | ---: |
+| 일반 실행 | 390.87 MiB | 396.08 MiB |
+| Spring AOT | **361.59 MiB** | **366.64 MiB** |
+
+</div>
+
+Ready 직후 프로세스 메모리 중앙값은 Spring AOT 쪽이 <GreenText>29.28 MiB(약 7.5%)</GreenText>, 컨테이너 전체는 <GreenText>29.44 MiB(약 7.4%)</GreenText> 작았다. 10회 측정 범위도 두 방식 사이에 겹치지 않았다.
+
+컨테이너 메모리를 cgroup v2 의 `memory.stat` 으로 더 나눠 보면, 프로세스가 할당한 영역(`anon`)은 368.69 MiB 에서 339.41 MiB 로 줄었다. 반면 파일 캐시(`file`)는 24.09 MiB 와 23.89 MiB 로 거의 같았다. Ready 직후의 차이는 파일 캐시보다 프로세스 내부에서 났다는 뜻이다.
+
+JVM 안에서는 어느 영역에서 차이가 났는지 보기 위해 진단 도구 jcmd 가 들어 있는 JDK 이미지로 다시 실행했다. 컨테이너 제한과 힙 설정은 같게 두고 `-XX:NativeMemoryTracking=summary` 를 켰다. 아래 표는 각 방식으로 세 번씩 실행해 Ready 직후 수집한 중앙값이다.
+
+```bash
+jcmd 1 VM.native_memory summary
+jcmd 1 GC.heap_info
+```
+
+<div className="metrics-table spring-aot-metrics">
+
+| JVM 내부 영역 | 일반 실행 | Spring AOT |
+| --- | ---: | ---: |
+| 사용 중인 힙 | 97.22 MiB | **84.09 MiB** |
+| 클래스 메타데이터에 할당된 메모리 | 35.56 MiB | **34.19 MiB** |
+| 컴파일된 코드 등에 할당된 메모리 | 20.37 MiB | **16.99 MiB** |
+
+</div>
+
+사용 중인 힙에는 아직 GC 가 회수하지 않은 객체도 포함된다. 시작 과정 전체에서 할당한 양은 이 수치만으로 알 수 없다.
+
+표에서 차이가 가장 큰 항목은 사용 중인 힙으로, Spring AOT 쪽이 <GreenText>13.13 MiB</GreenText> 작았다. 메타데이터와 코드 영역은 JVM 이 사용하도록 확보한 용량이다. 앞서 본 프로세스 메모리는 별도 실행에서 물리 메모리에 올라온 양을 측정한 값이라, 이 표를 더해 29.28 MiB 의 차이를 설명하기는 어렵다.
+
+요청을 처리한 뒤나 최대 사용량은 측정하지 않았으므로, 운영 컨테이너의 메모리 제한은 실제 트래픽 부하까지 확인한 뒤 조정하는 편이 좋다.
+
+---
+
+## 배포에서 관리할 것
+
+Spring AOT 로 만든 코드는 JAR 에 들어간다. JVM AOT 캐시처럼 별도 파일을 생성해 보관하는 방식은 아니지만, **빌드할 때 어떤 빈을 포함했는지**는 관리해야 한다. 프로파일이나 조건부 속성으로 빈 구성이 달라지는 앱이라면, 배포 환경에 맞는 설정을 AOT 빌드 단계에 전달한다. [Spring Boot Gradle 문서](https://docs.spring.io/spring-boot/4.1/gradle-plugin/aot.html)는 `processAot` 작업에 환경 변수, 시스템 속성, 인자를 지정할 수 있다고 안내한다.
+
+:::cite
+Environment properties that impact the presence of a bean (@Conditional) are only considered at build time.
+
+빈의 등록 여부에 영향을 주는 환경 속성(@Conditional)은 빌드할 때만 고려한다.
+
+[Spring Framework 7.0 - Ahead of Time Optimizations](https://docs.spring.io/spring-framework/reference/7.0/core/aot.html)
+:::
+
+앱 코드나 라이브러리를 바꾸거나 배포에 필요한 빈 구성이 달라지면, 새 설정으로 JAR 을 다시 빌드한다.
+
+<div className="spring-aot-checks">
+
+| 항목 | 기준 |
+| --- | --- |
+| **빌드 환경** | 실제 배포 환경의 프로파일과 조건부 속성을 적용해 AOT 코드 생성 |
+| **실행 확인** | `Starting AOT-processed` 로그 확인 후 배포 환경의 주요 API 호출 |
+| **효과 확인** | Ready 개선 폭과 빌드 단계에서 늘어난 작업 비교 |
+
+</div>
+
+---
+
+## 정리
+
+:::success
+<b>요약</b>
+✔ Spring AOT 는 컨텍스트를 만들 때 하던 분석과 결정의 일부를 빌드 시점에 처리한다<br />
+✔ JVM 에서 생성 코드를 사용하려면 AOT 플러그인으로 빌드하고 실행 속성도 켜야 한다<br />
+✔ 이 앱에서는 Ready 까지 걸린 시간이 줄었고, 첫 호출 시간은 API 경로마다 결과가 달랐다<br />
+✔ 이 앱은 Spring AOT 를 켰을 때 Ready 직후 프로세스 메모리도 줄었다. 운영 메모리 한도를 정하려면 요청을 처리할 때의 최대 사용량까지 살펴보자
+:::
+
+---
+
+## 📚 Reference
+
+* [Spring Framework 7.0 - Ahead of Time Optimizations](https://docs.spring.io/spring-framework/reference/7.0/core/aot.html)
+* [Spring Boot 4.1 - Ahead-of-Time Processing With the JVM](https://docs.spring.io/spring-boot/4.1/reference/packaging/aot.html)
+* [Spring Boot 4.1 - Ahead-of-Time Processing with Gradle](https://docs.spring.io/spring-boot/4.1/gradle-plugin/aot.html)

@@ -392,6 +392,69 @@ pre[class*='language-'] {
   .prose .jvm-aot-metrics .table-scroll td:nth-child(4)::before {
     content: 'JVM AOT 캐시';
   }
+
+  /* Spring AOT 의 비교값과 적용 기준도 좁은 화면에서는 행 단위로 읽는다. */
+  .prose :is(.spring-aot-metrics, .spring-aot-checks, .spring-aot-requests, .spring-aot-memory) .table-scroll table,
+  .prose :is(.spring-aot-metrics, .spring-aot-checks, .spring-aot-requests, .spring-aot-memory) .table-scroll tbody,
+  .prose :is(.spring-aot-metrics, .spring-aot-checks, .spring-aot-requests, .spring-aot-memory) .table-scroll tr {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .prose :is(.spring-aot-metrics, .spring-aot-checks, .spring-aot-requests, .spring-aot-memory) .table-scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .prose :is(.spring-aot-metrics, .spring-aot-checks, .spring-aot-requests, .spring-aot-memory) .table-scroll tbody tr + tr {
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .prose :is(.spring-aot-metrics, .spring-aot-checks, .spring-aot-requests, .spring-aot-memory) .table-scroll td {
+    display: flex;
+    max-width: none;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.7rem;
+    text-align: right;
+  }
+
+  .prose :is(.spring-aot-metrics, .spring-aot-checks, .spring-aot-requests, .spring-aot-memory) .table-scroll td:first-child {
+    display: block;
+    font-weight: 600;
+    background-color: #f5f5f4;
+    text-align: left;
+  }
+
+  .prose :is(.spring-aot-metrics, .spring-aot-checks, .spring-aot-requests, .spring-aot-memory) .table-scroll td + td {
+    border-left: 0;
+  }
+
+  .prose :is(.spring-aot-metrics, .spring-aot-requests) .table-scroll td:nth-child(2)::before {
+    content: '일반 실행';
+  }
+
+  .prose :is(.spring-aot-metrics, .spring-aot-requests) .table-scroll td:nth-child(3)::before {
+    content: 'Spring AOT';
+  }
+
+  .prose .spring-aot-checks .table-scroll td:nth-child(2) {
+    display: block;
+    text-align: left;
+  }
+
+  .prose .spring-aot-memory .table-scroll td:nth-child(2)::before {
+    content: '프로세스 메모리';
+  }
+
+  .prose .spring-aot-memory .table-scroll td:nth-child(3)::before {
+    content: '컨테이너 전체 메모리';
+  }
 }
 
 /* 본문 인라인 코드는 typography 처럼 600 굵기와 prose 코드 색을 쓴다. v3 에서는 typography 규칙이 위 code 규칙을 우선순위로 이겼다.

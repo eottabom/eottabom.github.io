@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 550" width="360" height="550" role="img" aria-labelledby="title description">
+  <title id="title">일반 실행과 Spring AOT 실행 비교</title>
+  <desc id="description">일반 실행은 앱을 시작할 때 설정을 분석한다. Spring AOT는 빌드 중에 설정을 분석하고 생성한 코드로 앱을 시작한다. 첫 요청 경로는 두 방식 모두 Ready 이후에 실행한다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#868e96" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <rect x="8" y="8" width="344" height="534" rx="17" fill="#fff" stroke="#e9ecef" stroke-width="2"/>
+  <path d="M26 274H334" stroke="#dee2e6" stroke-width="2" stroke-dasharray="6 7"/>
+  <g font-family="Nunito, Apple SD Gothic Neo, Noto Sans KR, sans-serif" text-anchor="middle">
+    <text x="180" y="41" font-size="20" font-weight="700" fill="#495057">일반 실행</text>
+    <rect x="28" y="60" width="304" height="67" rx="11" fill="#f8f9fa" stroke="#adb5bd" stroke-width="2"/>
+    <text x="180" y="87" font-size="17" font-weight="700" fill="#212529">빌드</text>
+    <text x="180" y="111" font-size="15" fill="#495057">JAR 생성</text>
+    <rect x="28" y="143" width="304" height="69" rx="11" fill="#edf2ff" stroke="#748ffc" stroke-width="2"/>
+    <text x="180" y="171" font-size="17" font-weight="700" fill="#212529">앱 시작</text>
+    <text x="180" y="195" font-size="15" fill="#495057">설정 분석과 빈 구성</text>
+    <text x="180" y="247" font-size="15" fill="#495057">Ready → 첫 요청 경로 실행</text>
+    <text x="180" y="309" font-size="20" font-weight="700" fill="#2b8a3e">Spring AOT</text>
+    <rect x="28" y="328" width="304" height="69" rx="11" fill="#ebfbee" stroke="#40c057" stroke-width="2"/>
+    <text x="180" y="356" font-size="17" font-weight="700" fill="#212529">빌드</text>
+    <text x="180" y="380" font-size="15" fill="#495057">설정 분석과 코드 생성</text>
+    <rect x="28" y="413" width="304" height="69" rx="11" fill="#ebfbee" stroke="#40c057" stroke-width="2"/>
+    <text x="180" y="441" font-size="17" font-weight="700" fill="#212529">앱 시작</text>
+    <text x="180" y="465" font-size="15" fill="#495057">생성 코드로 빈 구성</text>
+    <text x="180" y="516" font-size="15" fill="#495057">Ready → 첫 요청 경로 실행</text>
+  </g>
+  <g fill="none" stroke="#868e96" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrow)">
+    <path d="M180 128V139"/>
+    <path d="M180 213V225"/>
+    <path d="M180 398V409"/>
+    <path d="M180 483V494"/>
+  </g>
+</svg>
