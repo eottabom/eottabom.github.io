@@ -171,5 +171,12 @@
         "jit",
         "application-ready",
         "pod-resources"
+    ],
+    "spring-boot-aot": [
+        "spring-boot-startup",
+        "application-ready",
+        "first-request-latency",
+        "jvm-memory-structure",
+        "pod-resources"
     ]
 }
