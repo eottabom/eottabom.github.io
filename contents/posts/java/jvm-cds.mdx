@@ -47,7 +47,7 @@ AppCDS 는 실행 옵션만 하나 붙인다고 끝나지 않는다. 앱 클래�
 :::cite
 The default layout is the most efficient, and it is AOT cache (and CDS) friendly.
 
-Spring Boot 의 기본 추출 레이아웃은 라이브러리를 `lib/` 로 분리해, CDS 아카이브를 만들고 다시 사용하는 데 맞게 구성되어 있다.
+기본 레이아웃이 가장 효율적이며, AOT 캐시(와 CDS)에 맞게 구성되어 있다.
 
 [Spring Boot 4.1 - Efficient Deployments](https://docs.spring.io/spring-boot/4.1/reference/packaging/efficient.html)
 :::
@@ -63,7 +63,7 @@ cd application
 :::cite
 To use CDS, you should first perform a training run on your application in extracted form.
 
-Spring Boot 는 추출한 애플리케이션으로 먼저 훈련 실행을 하고, 그때 만든 CDS 아카이브를 다음 실행에 사용하도록 안내한다.
+CDS 를 사용하려면 먼저 추출한 형태의 애플리케이션으로 훈련 실행을 해야 한다.
 
 [Spring Boot 4.1 - AOT Cache, CDS 절](https://docs.spring.io/spring-boot/4.1/reference/packaging/aot-cache.html)
 :::
@@ -79,7 +79,7 @@ java -XX:ArchiveClassesAtExit=application.jsa \
 :::cite
 excluding those that are already in the default CDS archive.
 
-Java SE 문서는 기본 CDS 아카이브에 이미 있는 클래스는 제외하고, 훈련 실행에서 사용한 클래스를 앱 아카이브에 담는다고 설명한다.
+기본 CDS 아카이브에 이미 들어 있는 클래스는 제외한다.
 
 [Java SE 25 - 동적 CDS 아카이브 생성](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#creating-a-dynamic-cds-archive-file-with--xxarchiveclassesatexit)
 :::
@@ -93,9 +93,9 @@ java -XX:SharedArchiveFile=application.jsa -jar app-0.0.1-SNAPSHOT.jar
 Spring Boot 공식 Dockerfile 예시도 이미지 빌드 중에 파일을 만들고, 컨테이너를 시작할 때 그 파일을 읽는다.
 
 :::cite
-As the last steps, it creates the CDS archive by doing a training run and passes the CDS parameter to `java -jar`.
+As the last steps, it creates the CDS archive by doing a training run and passes the CDS parameter to java -jar.
 
-Dockerfile 에서는 파일을 만드는 명령을 `RUN` 에, 사용하는 옵션을 `ENTRYPOINT` 에 둔다.
+마지막 단계에서는 훈련 실행으로 CDS 아카이브를 만들고, java -jar 에 CDS 옵션을 넘긴다.
 
 [Spring Boot 4.1 - Dockerfiles, CDS 절](https://docs.spring.io/spring-boot/4.1/reference/packaging/container-images/dockerfiles.html#cds)
 :::
@@ -125,7 +125,7 @@ ENTRYPOINT ["java", "-Xlog:cds=info", "-XX:SharedArchiveFile=application.jsa", "
 :::cite
 This can typically happen with early database interactions
 
-Spring Boot 문서도 훈련 실행 중 일찍 일어나는 DB 연결을 예로 들며, 필요하면 해당 연결을 피하도록 앱 설정을 조정하라고 안내한다.
+이런 일은 보통 시작 초반의 데이터베이스 작업에서 일어날 수 있다.
 
 [Spring Boot 4.1 - 훈련 실행 중 외부 서비스 연결](https://docs.spring.io/spring-boot/4.1/how-to/aot-cache.html)
 :::
@@ -143,7 +143,7 @@ java -XX:+AutoCreateSharedArchive -XX:SharedArchiveFile=application.jsa \
 :::cite
 Instead, you can always run the application with the same command-line and enjoy the benefits of CDS automatically.
 
-`-XX:+AutoCreateSharedArchive` 와 `-XX:SharedArchiveFile` 을 함께 쓰면, 별도 훈련 실행 없이 파일을 만들고 다음 실행에서 사용할 수 있다.
+대신 언제나 같은 명령으로 애플리케이션을 실행하면서 CDS 의 이점을 자동으로 얻을 수 있다.
 
 [Java SE 25 - 자동 CDS 아카이브 생성](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#creating-dynamic-cds-archive-file-with--xxautocreatesharedarchive)
 :::
@@ -172,7 +172,7 @@ Instead, you can always run the application with the same command-line and enjoy
 :::cite
 This option should not be used in production environments.
 
-`-Xshare:on` 은 아카이브를 사용할 수 없을 때 JVM 이 시작 중 종료될 수 있으므로, 테스트 용도로만 사용하라는 뜻이다.
+이 옵션은 운영 환경에서 사용하면 안 된다.
 
 [Java SE 25 - Class Data Sharing](https://docs.oracle.com/en/java/javase/25/vm/class-data-sharing.html)
 :::
@@ -180,7 +180,7 @@ This option should not be used in production environments.
 각 조건의 첫 1회 실행 결과는 집계에서 뺀 뒤, 실행 순서를 바꾸며 새 프로세스로 측정했다. <br />
 Ready 가 된 뒤 0.5초를 기다려 `/hello` 를 200번 호출했고, 첫 요청과 11~200번째 요청을 나눠 봤다. <br />
 Started 는 Spring Boot 의 `Started StartupApplication` 로그, Ready 는 `ApplicationReadyEvent` 를 기준으로 삼았다. <br />
-두 시간 모두 JVM 시작 시점부터 잰 값이고, 요청 시간은 가장 바깥 서블릿 필터의 서버 처리 시간이다.
+두 시간 모두 JVM 시작 시점부터 측정한 값이고, 요청 시간은 가장 바깥 서블릿 필터의 서버 처리 시간이다.
 
 ---
 
@@ -205,9 +205,9 @@ Ready 중앙값은 CDS 를 끄면 1,780ms, JDK 기본 CDS 는 1,736.5ms, AppCDS 
 
 `-Xlog:class+load` 를 켠 실행에서는 아카이브에서 읽은 클래스가 기본 CDS 1,435개에서 앱 클래스 CDS 8,831개로 늘었는데, 앱 아카이브가 실제로 사용됐다는 근거다. <br />
 여기에는 `SpringApplication`, `DispatcherServlet`, 앱의 `SampleController` 와 응답 타입 `HelloResponse` 도 있다. <br />
-첫 HTTP 요청을 보내지 않아도 일부 요청 관련 클래스는 시작 과정에서 로딩됐다. 작업별 시간을 따로 재지 않아 585ms 중 어느 작업에서 얼마나 줄었는지는 알 수 없다.
+첫 HTTP 요청을 보내지 않아도 일부 요청 관련 클래스는 시작 과정에서 로딩됐다. 작업별 시간을 따로 확인하지 않아 585ms 중 어느 작업에서 얼마나 줄었는지는 알 수 없다.
 
-첫 `/hello` 의 **서버 처리 시간**은 기본 CDS 4.57ms, AppCDS 4.61ms 로 <BlueText>거의 같았다</BlueText>. 클라이언트에서 잰 전체 시간도 6.31ms 와 6.68ms 로 비슷했다. <br />
+첫 `/hello` 의 **서버 처리 시간**은 기본 CDS 4.57ms, AppCDS 4.61ms 로 <BlueText>거의 같았다</BlueText>. 클라이언트에서 측정한 전체 시간도 6.31ms 와 6.68ms 로 비슷했다. <br />
 훈련 때 로딩되지 않은 클래스는 아카이브에 없을 수 있다. CDS 가 다루지 않는 컨트롤러 실행과 응답 변환, JIT 컴파일도 첫 요청에 남는다. `/hello` 는 가벼운 경로라, 다른 API 의 첫 요청도 같을 것이라고 볼 수는 없다.
 
 CPU 부하는 고정하지 않았고, 실행마다 Ready 시간도 달랐다. 다른 서비스에서도 같은 폭으로 줄어든다는 뜻은 아니다.
@@ -220,19 +220,19 @@ CPU 부하는 고정하지 않았고, 실행마다 Ready 시간도 달랐다. �
 :::cite
 AppCDS can improve the start-up time of your applications.
 
-Java SE 문서는 AppCDS 로 시작 시간을 줄일 수 있고, 여러 JVM 이 클래스 데이터를 공유하면 메모리 사용량도 줄일 수 있다고 설명한다. 이득이 얼마나 나는지는 앱에서 확인해야 한다.
+AppCDS 는 애플리케이션의 시작 시간을 줄일 수 있다.
 
 [Java SE 25 - Application Class Data Sharing](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#application-class-data-sharing)
 :::
 
 파일을 만들어 배포할 만큼 이득이 있는지는 서비스의 시작 빈도와 아카이브 관리 비용을 함께 보고 판단하는 편이 좋다.
 
-**Spring Boot 4.1 문서는 JDK 25 이상에서 AppCDS 보다 JVM AOT 캐시를 권장한다.** AOT 캐시도 앱을 미리 실행해 다음 시작에 쓸 파일을 만드는 JVM 기능이다.
+**Spring Boot 4.1 문서는 JDK 25 이상에서 AppCDS 보다 JVM AOT 캐시를 권장한다.** AppCDS 를 JDK 25 에서 쓸 수 없다는 뜻은 아니며, AOT 캐시도 앱을 미리 실행해 다음 시작에 쓸 파일을 만드는 JVM 기능이다.
 
 :::cite
 If you’re using Java 25 or above, please use AOT cache instead of CDS.
 
-Spring Boot 문서의 뜻은 JDK 25 이상에서 시작 시간을 줄이려면 JVM AOT 캐시를 먼저 고려하라는 것이다. AppCDS 가 JDK 25 에서 작동하지 않는다는 뜻은 아니다.
+Java 25 이상을 사용한다면 CDS 대신 AOT 캐시를 사용하라.
 
 [Spring Boot 4.1 - AOT Cache](https://docs.spring.io/spring-boot/4.1/reference/packaging/aot-cache.html)
 :::
@@ -246,9 +246,9 @@ Spring Boot 문서의 뜻은 JDK 25 이상에서 시작 시간을 줄이려면 J
 * **실행 옵션**: 아카이브를 만들 때와 사용할 때 classpath 와 일부 모듈 옵션이 맞는지 확인한다. 값이 달라지면 아카이브를 온전히 쓰지 못할 수 있다.
 
 :::cite
-The class path used at archive creation time must be the same
+The class path used at archive creation time must be the same as (or a prefix of) the class path used at run time.
 
-Java SE 문서는 아카이브 생성 때의 classpath 가 실행 때와 같거나, 실행 때 classpath 의 앞부분이어야 한다고 안내한다. 모듈 관련 옵션에도 일치 조건이 있다.
+아카이브를 만들 때 사용한 클래스패스는 실행할 때 사용하는 클래스패스와 같거나, 그 앞부분이어야 한다.
 
 [Java SE 25 - CDS classpath 제약](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#restrictions-on-class-path-and-module-path)
 :::
