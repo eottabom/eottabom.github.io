@@ -170,7 +170,8 @@
         "linking",
         "jit",
         "application-ready",
-        "pod-resources"
+        "pod-resources",
+        "spring-boot-startup"
     ],
     "spring-boot-aot": [
         "spring-boot-startup",
