@@ -52,7 +52,7 @@ Probe 를 설정하지 않으면 결과를 항상 Success 로 보기 때문에, 
 | `successThreshold` | 1 | 실패한 뒤 연속으로 몇 번 성공해야 회복으로 볼지, liveness 와 startup 은 1만 쓸 수 있다 |
 | `terminationGracePeriodSeconds` | Pod 에 설정한 값 <br /> (Pod 기본 값 30)| liveness, startup 실패로 컨테이너를 종료할 때 강제로 죽이기 전까지 기다리는 시간. <br /> readiness 에는 지정할 수 없다 |
 
-검사가 주기대로 바로 실패한다고 보면, 상태가 바뀐 뒤 첫 실패는 다음 검사에서 잡혀서, 실패 판정까지 <BlueText>(failureThreshold - 1) × periodSeconds</BlueText> 에서 <BlueText>failureThreshold × periodSeconds</BlueText> 사이가 걸린다.
+검사가 주기대로 바로 실패한다고 보면, 상태가 바뀐 뒤 첫 실패는 다음 검사에서 잡혀서, 실패 판정까지 <BlueText>(failureThreshold - 1) × periodSeconds</BlueText> 에서 <BlueText>failureThreshold × periodSeconds</BlueText> 사이가 걸린다. 이 값은 검사가 바로 실패한다고 본 설정상 시간이고, 응답을 기다리다 실패하면 검사마다 timeoutSeconds 만큼 늦어진다. 여기에 initialDelaySeconds 와 판정 뒤 종료에 쓰는 terminationGracePeriodSeconds 까지 더해지면, 실제 재시작은 이보다 늦을 수 있다.
 
 <u>terminationGracePeriodSeconds 는 Pod 에도 있고 Probe 에도 있는데, Probe 에 지정하지 않으면 Pod 의 값을 그대로 쓰고, Pod 에도 지정하지 않았다면 30초다.</u> 
 
@@ -189,7 +189,7 @@ Pod 가 Ready 로 바뀐 뒤 EndpointSlice 와 각 노드의 트래픽 경로에
 **startup** 은 <BlueText>컨테이너가 시작 단계를 넘겼는지 확인하는 Probe</BlueText> 로, **<u>성공할 때까지 liveness 와 readiness 가 실행되지 않도록 막아준다. </u>**<br />
 트래픽을 받을 준비가 됐는지는 readiness 가 따로 판단한다. <br />
 한 번 성공하고 나면 더 이상 실행되지 않고, 그때부터 liveness 와 readiness 가 검사를 시작한다. <br />
-startup 이 기다려주는 시간은 최대 <BlueText>failureThreshold × periodSeconds</BlueText> 인데, 이 시간 안에 한 번도 성공하지 못하면 liveness 처럼 컨테이너를 재시작한다.
+startup 이 기다려주는 시간은 설정상 <BlueText>failureThreshold × periodSeconds</BlueText> 인데, 이 시간 안에 한 번도 성공하지 못하면 liveness 처럼 컨테이너를 재시작한다.
 
 시작이 40초 걸리는 애플리케이션을 liveness 만으로 띄워서 startup 이 없을 때 어떤 일이 일어나는지 확인해보았는데, <br />
 liveness 가 컨테이너가 뜨자마자 검사를 시작해서, 5초 주기로 3번 연속 실패하는 15초 안에 실패로 판정한다.
@@ -202,10 +202,10 @@ Container app failed liveness probe, will be restarted
 | 설정 | 결과 |
 | --- | --- |
 | liveness 만 | 재시작을 반복하고 끝내 ready 가 되지 않음, 기록에서는 40초와 83초에 재시작, 롤링 업데이트가 멈춰서 기존 Pod 가 계속 트래픽을 처리 |
-| startupProbe 추가 (5초 × 12번, 최대 60초) | 재시작 없이 43초에 ready |
+| startupProbe 추가 (5초 × 12번, 설정상 60초) | 재시작 없이 43초에 ready |
 
 응답이 503 이 아니라 connection refused 인 것은, 애플리케이션이 아직 HTTP 서버를 띄우지 못한 상태이기 때문이다. <br />
-startupProbe 를 5초 × 12번으로 두면 최대 60초까지 기다려주기 때문에, 43초에 시작을 마치고 재시작 없이 ready 가 됐다.
+startupProbe 를 5초 × 12번으로 두면 설정상 60초까지 기다려주기 때문에, 43초에 시작을 마치고 재시작 없이 ready 가 됐다.
 
 liveness 의 initialDelaySeconds 를 40초 넘게 잡아도 시작은 되지만, 시작 시간이 더 늘어나면 다시 재시작에 걸리고 그만큼 장애 감지도 늦어진다. <br />
 쿠버네티스 문서에서는 아래와 같이 liveness 와 같은 검사로 startup Probe 를 두라고 안내한다.
@@ -400,7 +400,7 @@ startupProbe:
     path: /actuator/health/liveness
     port: 8080
   periodSeconds: 5
-  failureThreshold: 24    # 최대 120초까지 시작을 기다린다
+  failureThreshold: 24    # 5초 × 24번, 120초까지 시작을 기다린다
 livenessProbe:
   httpGet:
     path: /actuator/health/liveness
