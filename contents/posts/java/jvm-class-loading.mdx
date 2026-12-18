@@ -28,12 +28,12 @@ static 초기화가 실패하면 무엇이 남는지 따라가 보자.
 | MessageDigest | 16.4ms | 15.5\~33.9ms | 52.5µs | 394개 |
 | 람다 | 3.5ms | 3.2\~4.9ms | 1.1µs | 175개 |
 
-macOS 의 Azul Zulu 25.0.2(aarch64)에서 작업마다 JVM 을 새로 띄워 10번 잰 중앙값이고, 범위는 그 10번 중 가장 짧은 값과 가장 긴 값이다. <br />
+macOS 의 Azul Zulu 25.0.2(aarch64)에서 작업마다 JVM 을 새로 띄워 10번 측정한 중앙값이고, 범위는 그 10번 중 가장 짧은 값과 가장 긴 값이다. <br />
 10번을 재기 전에 따로 띄운 첫 프로세스는 String.format 이 23.3ms 로 중앙값보다 길었다. <br />
 기본 로케일은 따로 기록하지 않았는데, String.format 처럼 로케일 정보를 쓰는 작업은 로케일에 따라 로딩되는 클래스 수가 달라질 수 있다.
 
 다섯 작업 모두 1번째 실행이 2번째보다 백 배 넘게 느렸고, 1번째 실행 동안 클래스가 133\~394개 로딩됐는데 2번째 실행에서는 0개였다. <br />
-이 표는 1번째 실행에 클래스 로딩이 함께 일어났다는 것을 보여 줄 뿐, 시간 차이 중 얼마가 클래스 로딩 때문인지는 나눠서 재지 않았다. <br />
+이 표는 1번째 실행에 클래스 로딩이 함께 일어났다는 것을 보여 줄 뿐, 시간 차이 중 얼마가 클래스 로딩 때문인지는 나눠서 확인하지 않았다. <br />
 그래서 아래에서는 시간보다, 클래스가 언제 로딩되고 초기화되는지를 따라가 본다. (측정 방법은 뒤의 처음 실행하는 코드 경로의 비용 절에 있다)
 
 ---
@@ -100,6 +100,7 @@ JDK 9 부터 Application 로더와 Platform 로더는 요청받은 클래스가 
 
 검증은 클래스 파일이 타입 규칙을 지키는지 보는 단계인데, 뒤의 Holder 로그에서 보듯이 타입 관계를 확인하려고 다른 클래스를 로딩하기도 한다. <br />
 준비 단계에서는 static 필드를 기본값으로만 채워 두고, 코드에 적힌 초기값은 초기화 단계에서 넣는다. <br />
+뒤에서 볼 constant variable 처럼 클래스 파일의 ConstantValue 속성에 값이 들어 있는 static final 필드는 초기화를 시작할 때 그 값이 바로 들어가고, 나머지 static 필드는 `<clinit>` 을 실행하면서 채워진다([JVMS 25 - 5.5 Initialization](https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-5.html#jvms-5.5)). <br />
 해석도 명세가 시점을 구현에 맡기는데, HotSpot 은 심볼 참조를 쓰는 바이트코드를 처음 실행할 때 해석하는 쪽에 가깝다([JVMS 25 - 5.4.3 Resolution](https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-5.html#jvms-5.4.3)).
 
 ### Initialization
@@ -125,7 +126,8 @@ Otherwise, record the fact that initialization of C is in progress by the curren
 :::
 
 잠금은 상태를 확인하고 기록하는 동안에만 잡고, `<clinit>` 은 잠금을 푼 다음에 실행한다. <br />
-다른 스레드는 초기화가 진행 중이라는 상태를 보고 끝날 때까지 기다리기 때문에, 여러 스레드가 동시에 접근해도 static 블록은 한 번만 실행된다.
+다른 스레드는 초기화가 진행 중이라는 상태를 보고 끝날 때까지 기다리기 때문에, 여러 스레드가 동시에 접근해도 static 블록은 한 번만 실행된다. <br />
+여기서 클래스마다라는 말은 JVM 이 구분하는 클래스 기준이라, 이름이 같아도 서로 다른 클래스 로더가 정의한 클래스는 다른 클래스로 보고 초기화도 따로 일어난다.
 
 ---
 
@@ -289,6 +291,7 @@ Class.forName 의 initialize 인자에 false 를 넘기면 클래스를 로딩�
 `static final int LIMIT = 10` 처럼 기본형이나 String 을 상수식으로 초기화한 static final 필드를 JLS 에서는 constant variable 이라고 부른다([JLS 25 - 4.12.4](https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4)). <br />
 컴파일러가 이 값을 읽는 쪽 클래스 파일에 10 을 그대로 넣어 두기 때문에([JLS 25 - 13.1](https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1)), 실행할 때 Constants 클래스를 찾을 필요가 없고 로딩도 되지 않았다. <br />
 같은 static final 이라도 Integer 로 선언하면 constant variable 이 아니어서, 필드를 읽으려면 클래스를 초기화해야 했고 static 블록도 실행됐다. <br />
+int 로 선언해도 `compute()` 처럼 메서드 호출로 초기화하면 상수식이 아니어서 constant variable 이 아니고, 이때도 값을 읽으려면 클래스를 초기화해야 한다. <br />
 값이 읽는 쪽에 들어가 있다 보니, constant variable 의 값을 바꾸면 그 값을 읽는 클래스도 다시 컴파일해야 바뀐 값이 반영된다([JLS 25 - 13.4.9](https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.4.9)).
 
 ### 하위 클래스를 통해 static 필드를 읽는 경우
