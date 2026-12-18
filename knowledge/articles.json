@@ -15,7 +15,8 @@
         "connection-pool",
         "class-loading",
         "jit",
-        "first-request-latency"
+        "first-request-latency",
+        "loading"
     ],
     "jvm-class-loading": [
         "class-loading",
@@ -163,7 +164,8 @@
     "jvm-cds": [
         "loading",
         "application-ready",
-        "first-request-latency"
+        "first-request-latency",
+        "spring-boot-startup"
     ],
     "jvm-aot-cache": [
         "loading",
