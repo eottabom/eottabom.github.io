@@ -93,7 +93,7 @@ Liveness, Readiness 는 각 이벤트 바로 뒤에 바뀌는데, 그림의 2번
 | Ready 직후 동시 요청 | 구간별 CPU, 컴파일러 스레드 CPU, 컴파일 수, k6 응답 시간 | Ready 뒤 3초 대기, VU 4개가 10초 동안 호출 |
 
 Spring MVC 기준으로 측정했고, WebFlux 는 요청을 처리하는 경로가 달라서 DispatcherServlet 초기화나 첫 요청에 로딩되는 클래스가 다르게 나타날 수 있다. <br />
-응답 시간은 가장 바깥 서블릿 필터에서 요청마다 잰 서버 안의 시간이고, 이 측정용 필터를 처음 실행하는 비용도 함께 들어 있다. <br />
+응답 시간은 가장 바깥 서블릿 필터에서 요청마다 측정한 서버 안의 시간이고, 이 측정용 필터를 처음 실행하는 비용도 함께 들어 있다. <br />
 같은 설정이어도 Started 시간이 실행마다 1.6초에서 2.1초 사이로 달라져서 테스트끼리 수치가 조금씩 다른데, 수치는 이 환경에서 흐름을 보기 위한 예시로 읽으면 된다.
 
 :::tip
@@ -185,6 +185,9 @@ public void ready(ConfigurableApplicationContext context, Duration timeTaken) {
     AvailabilityChangeEvent.publish(context, ReadinessState.ACCEPTING_TRAFFIC);
 }
 ```
+
+ApplicationReadyEvent 를 먼저 발행한 뒤 ACCEPTING_TRAFFIC 을 발행하고, 이벤트 리스너는 기본으로 같은 스레드에서 차례로 실행된다. <br />
+그래서 ApplicationReadyEvent 를 받는 리스너가 오래 걸리면, 그 시간만큼 readiness 가 늦게 바뀐다.
 
 ### 2) 웹 서버는 refresh 안에서 두 번에 나눠 뜬다
 
@@ -319,6 +322,7 @@ Readiness 가 실패한 상태는 플랫폼에게 지금은 이 애플리케이�
 :::
 
 쿠버네티스라면 readiness 가 실패하는 동안 Service 가 이 Pod 로 트래픽을 보내지 않지만, Pod IP 로 직접 들어오는 요청은 그대로 처리된다. <br />
+readiness 가 200 이 된 뒤에도 kubelet 이 다음 검사에서 이를 확인해 Pod 를 Ready 로 바꾸고, EndpointSlice 와 각 노드의 트래픽 경로에 반영되기까지 시간이 더 걸려서, 실제 요청이 도착하는 시점은 그보다 늦다. <br />
 트래픽을 받기 전에 끝내야 하는 작업은 Runner 에 두는 편이 좋은데, 그래야 포트는 열린 상태로 그 작업이 끝날 때까지 readiness 가 실패 상태로 남는다. <br />
 Probe 와 연결되는 자세한 동작은 [Kubernetes Probe 이해하기](/post/kubernetes-probes) 에서 다뤘다.
 
@@ -654,7 +658,7 @@ jdk.CPULoad#period=100ms,jdk.ThreadCPULoad#period=100ms,jdk.Compilation#threshol
 | 애플리케이션 CPU | `jdk.CPULoad` 의 jvmUser + jvmSystem, 이 JVM 프로세스만 센 값이라 MySQL 컨테이너와 k6 는 들어가지 않는다 |
 | 컴파일러 스레드 CPU | `jdk.ThreadCPULoad` 중 C1, C2 CompilerThread 의 합 |
 | 컴파일 수 | `jdk.Compilation` 을 컴파일러별로 센 값 |
-| 처리량, 응답 시간 | k6 에서 잰 값 |
+| 처리량, 응답 시간 | k6 로 측정한 값 |
 
 JFR 의 CPU 값은 장비 전체 코어 대비 비율이라, 읽기 쉽게 코어 수(10)를 곱해서 코어 몇 개를 쓴 셈인지로 바꿨다.
 
@@ -666,7 +670,7 @@ JFR 의 CPU 값은 장비 전체 코어 대비 비율이라, 읽기 쉽게 코�
 | 요청 1\~3초 | 2초 | 코어 2.6개 | 코어 1.0개 | 244 | 404 |
 | 요청 3\~10초 | 7초 | 코어 1.5개 | 코어 0.5개 | 248 | 436 |
 
-같은 시간 동안 k6 에서 잰 처리량과 응답 시간은 아래와 같다.
+같은 시간 동안 k6 로 측정한 처리량과 응답 시간은 아래와 같다.
 
 | 구간 | 처리량 | 평균 | p99 | 최대 |
 | --- | --- | --- | --- | --- |
@@ -677,10 +681,10 @@ JFR 의 CPU 값은 장비 전체 코어 대비 비율이라, 읽기 쉽게 코�
 요청이 들어온 첫 1초에는 애플리케이션 CPU 의 40% 정도를 컴파일러 스레드가 쓰고, 그동안 C1 컴파일이 3천 번 넘게 일어난다. <br />
 같은 시간 처리량은 컴파일이 잦아든 3초 이후의 4분의 1 정도이고, 평균 응답 시간도 4배 가까이 길다. <br />
 이 구간에는 요청 코드가 아직 인터프리터나 C1 코드로 도는 비용, 컴파일러 스레드와 CPU 를 나눠 쓰는 비용, 커넥션 풀을 만드는 비용이 함께 들어 있고, <br />
-각각이 처리량을 얼마나 떨어뜨렸는지는 나눠서 재지 않았다. <br />
+각각이 처리량을 얼마나 떨어뜨렸는지는 나눠서 확인하지 않았다. <br />
 첫 1초의 최대 230.64ms 는 첫 `/users/1` 요청이 커넥션 풀을 만들면서 걸린 시간이다. (이 테스트는 JDBC 만 쓰는 설정이다)
 
-CPU 제한이 없는 10코어 장비에서 잰 값이라, 쿠버네티스에서 CPU limit 을 작게 잡으면 같은 일을 더 적은 CPU 로 나눠 하게 되어 이 구간이 더 길어질 수 있다.
+CPU 제한이 없는 10코어 장비에서 측정한 값이라, 쿠버네티스에서 CPU limit 을 작게 잡으면 같은 일을 더 적은 CPU 로 나눠 하게 되어 이 구간이 더 길어질 수 있다.
 
 ---
 
