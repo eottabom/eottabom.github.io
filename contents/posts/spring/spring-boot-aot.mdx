@@ -65,7 +65,7 @@ apply plugin: 'org.springframework.boot.aot'
 `bootJar` 로 빌드한 뒤 생성된 JAR 이름에 맞춰 실행한다.
 
 ```bash
-./gradlew bootJar
+../../gradlew bootJar
 java -Dspring.aot.enabled=true -jar build/libs/app-0.0.1-SNAPSHOT.jar
 ```
 
@@ -146,7 +146,7 @@ BeanFactory 가 빌드 시점에 모두 준비되므로 조건도 이때 평가�
 
 Spring AOT 를 켜자 Ready 중앙값이 <GreenText>549ms(약 16.7%)</GreenText> 줄었다. Started 시점에서도 이미 두 방식의 중앙값에 563ms 차이가 있었다. 설정 분석이나 빈 초기화 각각에 걸린 시간은 따로 측정하지 않았다.
 
-개별 실행 시간에는 편차가 있었다. 일반 실행의 Ready 는 2,816~8,222ms, Spring AOT 는 2,344~6,372ms 로 두 범위가 겹쳤다.
+개별 실행 시간에는 편차가 있었다. 일반 실행의 Ready 는 2,816\~8,222ms, Spring AOT 는 2,344\~6,372ms 로 두 범위가 겹쳤다. 가운데 절반이 들어가는 사분위 범위도 일반 실행 2,948.5\~3,630.5ms, Spring AOT 2,535\~3,406.5ms 로 겹쳐서, 549ms 는 실행마다 늘 나는 차이라기보다 중앙값의 차이로 보는 편이 좋다.
 
 ### 각 경로의 첫 호출
 
@@ -233,6 +233,8 @@ Environment properties that impact the presence of a bean (@Conditional) are onl
 
 [Spring Framework 7.0 - Ahead of Time Optimizations](https://docs.spring.io/spring-framework/reference/7.0/core/aot.html)
 :::
+
+빈을 등록할지는 빌드할 때 정해지지만, `@Value` 나 `@ConfigurationProperties` 로 읽는 값은 실행할 때 환경에서 읽는다. 그래서 이미 등록된 빈의 설정 값만 바꾸는 것이라면 다시 빌드하지 않아도 되고, 조건에 따라 빈이 생기거나 빠지는 설정을 바꾸는 것이라면 다시 빌드해야 한다.
 
 앱 코드나 라이브러리를 바꾸거나 배포에 필요한 빈 구성이 달라지면, 새 설정으로 JAR 을 다시 빌드한다.
 

@@ -193,7 +193,7 @@ Ready 로그가 나온 0.5초 뒤, 프로세스가 물리 메모리에 올린 �
 
 </div>
 
-`anon` 은 힙이나 스레드 스택처럼 파일과 연결되지 않은 메모리 중 이 컨테이너(cgroup)에 잡힌 양인데, AOT 캐시가 기본 CDS 보다 <GreenText>38.0 MiB(약 14.0%) 적었고</GreenText>, 10회 범위(228.5~245.7 MiB vs 264.4~285.6 MiB)도 겹치지 않았다. NMT 의 동적 `Class` 영역(Metadata 와 Class space 합계) 역시 기본 CDS 40.0 MiB 에서 <GreenText>5.3 MiB</GreenText> 로 크게 줄었다. 반면 캐시 파일을 처음 읽을 때 확인한 `file` 은 기본 CDS 23.2 MiB 에서 AOT 캐시 <RedText>64.5 MiB</RedText> 로 41.3 MiB 커졌다. 같은 이미지 레이어에서 컨테이너를 반복 실행하면 파일 페이지가 호스트 페이지 캐시에 남아 이후 실행의 cgroup `file` 에 다시 잡히지 않으므로, `file` 은 첫 실행 1회 값으로 확인했다. AppCDS 의 `anon` 과 컨테이너 전체 메모리가 가장 크게 나온 원인은 따로 분석하지 않았다.
+`anon` 은 힙이나 스레드 스택처럼 파일과 연결되지 않은 메모리 중 이 컨테이너(cgroup)에 잡힌 양인데, AOT 캐시가 기본 CDS 보다 <GreenText>38.0 MiB(약 14.0%) 적었고</GreenText>, 10회 범위(228.5\~245.7 MiB vs 264.4\~285.6 MiB)도 겹치지 않았다. NMT 의 동적 `Class` 영역(Metadata 와 Class space 합계) 역시 기본 CDS 40.0 MiB 에서 <GreenText>5.3 MiB</GreenText> 로 크게 줄었다. 반면 캐시 파일을 처음 읽을 때 확인한 `file` 은 기본 CDS 23.2 MiB 에서 AOT 캐시 <RedText>64.5 MiB</RedText> 로 41.3 MiB 커졌다. 같은 이미지 레이어에서 컨테이너를 반복 실행하면 파일 페이지가 호스트 페이지 캐시에 남아 이후 실행의 cgroup `file` 에 다시 잡히지 않으므로, `file` 은 첫 실행 1회 값으로 확인했다. AppCDS 의 `anon` 과 컨테이너 전체 메모리가 가장 크게 나온 원인은 따로 분석하지 않았다.
 
 <u>**결론적으로 이 앱의 Ready 직후에는 AOT 캐시가 익명 메모리(`anon`)와 동적 Metaspace 사용량을 줄였다.**</u> 대신 캐시 파일 자체가 크기 때문에 단일 컨테이너의 전체 메모리는 파일 캐시 반영 여부에 따라 더 크게 잡힐 수 있다.
 
