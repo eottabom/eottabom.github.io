@@ -195,7 +195,7 @@ Spring AOT 를 켜자 Ready 중앙값이 <GreenText>549ms(약 16.7%)</GreenText>
 
 Ready 직후 프로세스 메모리 중앙값은 Spring AOT 쪽이 <GreenText>29.28 MiB(약 7.5%)</GreenText>, 컨테이너 전체는 <GreenText>29.44 MiB(약 7.4%)</GreenText> 작았다. 10회 측정 범위도 두 방식 사이에 겹치지 않았다.
 
-컨테이너 메모리를 cgroup v2 의 `memory.stat` 으로 더 나눠 보면, 프로세스가 할당한 영역(`anon`)은 368.69 MiB 에서 339.41 MiB 로 줄었다. 반면 파일 캐시(`file`)는 24.09 MiB 와 23.89 MiB 로 거의 같았다. Ready 직후의 차이는 파일 캐시보다 프로세스 내부에서 났다는 뜻이다.
+컨테이너 메모리를 cgroup v2 의 `memory.stat` 으로 더 나눠 보면, 힙이나 스레드 스택처럼 파일과 연결되지 않은 익명 메모리(`anon`)는 368.69 MiB 에서 339.41 MiB 로 줄었다. 반면 파일 캐시(`file`)는 24.09 MiB 와 23.89 MiB 로 거의 같았다. Ready 직후의 차이는 파일 캐시가 아니라 익명 메모리에서 났다는 뜻이다.
 
 JVM 안에서는 어느 영역에서 차이가 났는지 보기 위해 진단 도구 jcmd 가 들어 있는 JDK 이미지로 다시 실행했다. 컨테이너 제한과 힙 설정은 같게 두고 `-XX:NativeMemoryTracking=summary` 를 켰다. 아래 표는 각 방식으로 세 번씩 실행해 Ready 직후 수집한 중앙값이다.
 
